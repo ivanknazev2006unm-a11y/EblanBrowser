@@ -31,7 +31,7 @@ const HOME_PAGE: &str = r###"<!doctype html>
 <title>EblanBrowser — Новая вкладка</title>
 <style>
 :root{font-family:"Segoe UI",Arial,sans-serif;color-scheme:dark;--bg1:#090e1d;--bg2:#17213a;--text:#eef2ff;--muted:#9eacc9;--line:rgba(150,165,200,.22);--accent:#a78bfa;--accent2:#83e6cf;--field:#0b1325}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow-x:hidden;color:var(--text);background:radial-gradient(ellipse at 18% 14%,color-mix(in srgb,var(--accent) 23%,transparent),transparent 36%),radial-gradient(ellipse at 85% 22%,color-mix(in srgb,var(--accent2) 12%,transparent),transparent 36%),linear-gradient(145deg,var(--bg1),var(--bg2) 55%,var(--bg1));transition:background .2s,color .2s}
+*{box-sizing:border-box}body{margin:0;min-height:calc(100vh - var(--eblan-toolbar-height,96px));overflow-x:hidden;color:var(--text);background:radial-gradient(ellipse at 18% 14%,color-mix(in srgb,var(--accent) 23%,transparent),transparent 36%),radial-gradient(ellipse at 85% 22%,color-mix(in srgb,var(--accent2) 12%,transparent),transparent 36%),linear-gradient(145deg,var(--bg1),var(--bg2) 55%,var(--bg1));transition:background .2s,color .2s}
 body[data-theme="light"]{color-scheme:light;--bg1:#edf1fa;--bg2:#dce5f5;--text:#182238;--muted:#65718a;--line:rgba(52,67,98,.2);--field:#fff}
 body[data-theme="forest"]{--bg1:#071b18;--bg2:#13382d;--muted:#a9cdbb;--field:#0b241e}
 body[data-theme="ocean"]{--bg1:#071727;--bg2:#123b58;--muted:#a6c8df;--field:#081e32}
@@ -67,14 +67,14 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
     const shadow = host.attachShadow({mode:'open'});
     shadow.innerHTML = `
       <style>
-        *{box-sizing:border-box}.chrome{width:100%;display:flex;flex-direction:column;position:relative;left:0;right:0;top:0;z-index:1;pointer-events:auto;color:var(--fg);font:14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+        *{box-sizing:border-box}.chrome{width:100%;height:100%;display:flex;flex-direction:column;position:relative;left:0;right:0;top:0;z-index:1;pointer-events:auto;color:var(--fg);font:14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
         button{display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:10px;color:var(--fg);background:var(--btn);cursor:pointer;font:16px/1 "Segoe UI",Arial,sans-serif;transition:background .15s,transform .15s}button:hover{background:var(--btn-hover)}button:active{transform:scale(.96)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
-        .tabsbar{pointer-events:auto;height:39px;flex:0 0 39px;display:flex;align-items:center;gap:6px;padding:4px 10px 0;background:var(--sub-bg);border-bottom:1px solid var(--line);overflow:hidden}.tabs-list{pointer-events:auto;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;gap:5px;overflow-x:auto;scrollbar-width:thin}.tab{pointer-events:auto;cursor:pointer;height:32px;min-width:100px;max-width:235px;flex:0 1 190px;display:flex;align-items:center;gap:6px;padding:0 8px;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;color:var(--muted)}.tab.drag-target{border-color:var(--accent);background:var(--active)}.tab.active{height:34px;color:var(--fg);background:var(--bar-bg);border-color:var(--line);border-bottom:1px solid var(--bar-bg)}.tab-label{min-width:0;flex:1;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;text-align:left;color:inherit;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.tab-close{width:20px;height:20px;flex:0 0 20px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:14px}.tab-close:hover{background:#704254;color:#fff}.tab-favicon{width:16px;height:16px;flex:0 0 16px;display:grid;place-items:center;font-size:12px}.tab-favicon img{width:16px;height:16px;object-fit:contain;border-radius:3px}.tab-spinner{width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--accent2);border-radius:50%;animation:tab-spin .75s linear infinite}@keyframes tab-spin{to{transform:rotate(360deg)}}.tab-add{width:29px;height:29px;flex:0 0 29px;margin:0 2px 2px 1px;border-radius:8px;font-size:19px;align-self:flex-end}
+        .tabsbar{pointer-events:auto;height:39px;flex:0 0 39px;min-width:0;display:flex;align-items:center;gap:6px;padding:4px 10px 0;background:var(--sub-bg);border-bottom:1px solid var(--line);overflow:hidden}.tabs-list{pointer-events:auto;flex:1 1 auto;width:0;min-width:0;height:100%;display:flex;align-items:flex-end;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}.tab{pointer-events:auto;cursor:pointer;height:32px;min-width:100px;max-width:235px;flex:0 1 190px;display:flex;align-items:center;gap:6px;padding:0 8px;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;color:var(--muted)}.tab.drag-target{border-color:var(--accent);background:var(--active)}.tab.active{height:34px;color:var(--fg);background:var(--bar-bg);border-color:var(--line);border-bottom:1px solid var(--bar-bg)}.tab-label{min-width:0;flex:1;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;text-align:left;color:inherit;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.tab-close{width:20px;height:20px;flex:0 0 20px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:14px}.tab-close:hover{background:#704254;color:#fff}.tab-favicon{width:16px;height:16px;flex:0 0 16px;display:grid;place-items:center;font-size:12px}.tab-favicon img{width:16px;height:16px;object-fit:contain;border-radius:3px}.tab-spinner{width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--accent2);border-radius:50%;animation:tab-spin .75s linear infinite}@keyframes tab-spin{to{transform:rotate(360deg)}}.tab-add{width:31px;height:31px;flex:0 0 31px;margin:0 2px 2px 1px;border-radius:9px;font-size:19px;align-self:flex-end;line-height:1}
         .bar{height:57px;flex:0 0 57px;display:flex;align-items:center;gap:7px;padding:7px 12px;background:var(--bar-bg);border-bottom:1px solid var(--line);box-shadow:0 5px 18px rgba(0,0,0,.22);backdrop-filter:blur(14px)}.logo{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;color:#101629;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2))}.bar-btn{width:33px;height:33px;flex:0 0 33px;font-size:18px}.downloads-trigger{position:relative}.downloads-badge{position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#75e0bd;box-shadow:0 0 0 2px var(--bar-bg);display:none}.downloads-badge.active{display:block;animation:download-pulse 1.3s ease-in-out infinite}@keyframes download-pulse{50%{opacity:.35;transform:scale(.75)}}.address-wrap{flex:1 1 520px;width:auto;max-width:100%;min-width:180px;height:37px;margin-left:4px;display:flex;align-items:center;gap:7px;padding:0 8px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--field)}.lock{color:#7dd9bd;font-size:13px}input{min-width:0;color:var(--fg);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}input[type=file]{font-size:11px;max-width:100%;color:var(--muted)}input[type=file]::file-selector-button{border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-right:8px;background:var(--btn);color:var(--fg);cursor:pointer}#address{flex:1;width:100%;border:0;outline:0;background:transparent}#address::selection{background:#526b9e}.address-go{width:27px;height:27px;flex:0 0 27px;border:0;border-radius:8px;color:var(--accent2);background:var(--btn);font-size:15px}.vpn-trigger{color:#b9a2ff;border-color:rgba(167,139,250,.35)}.vpn-trigger:hover{background:rgba(133,94,220,.2)}.vpn-trigger.vpn-active{color:#83e6cf;border-color:#83e6cf;background:rgba(43,180,137,.13);box-shadow:0 0 0 1px rgba(131,230,207,.12),0 0 16px rgba(131,230,207,.16)}.pin-button.active{color:#f7ce69;background:#383047;border-color:#80633d}.pin-button:disabled{opacity:.35;cursor:default}
         .pinsbar{min-height:29px;display:none;align-items:center;gap:7px;padding:3px 11px;background:var(--sub-bg);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;scrollbar-width:thin}.pinsbar.visible{display:flex}.pins-label{flex:0 0 auto;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}.pin-item{height:23px;flex:0 0 auto;display:flex;align-items:center;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--btn)}.pin-open{max-width:175px;height:21px;padding:0 8px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-radius:0;background:transparent;color:var(--fg);font:11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:left}.pin-remove{width:20px;height:21px;flex:0 0 20px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;color:var(--muted);font-size:13px}
         .compact .tab{height:27px;min-width:80px;padding:0 5px}.compact.tabsbar{height:34px;flex-basis:34px}.compact .tab-add{height:25px;width:25px;flex-basis:25px}
         .menu-panel{position:absolute;z-index:40;right:12px;top:97px;width:250px;padding:7px;border:1px solid var(--line);border-radius:14px;background:var(--bar-bg);box-shadow:0 18px 55px rgba(0,0,0,.42);display:none;pointer-events:auto}.menu-panel.open{display:block}.menu-item{width:100%;height:40px;display:flex;align-items:center;gap:11px;padding:0 12px;border:0;border-radius:9px;background:transparent;text-align:left;font-size:13px}.menu-item span:first-child{width:20px;text-align:center;color:var(--accent2)}.menu-item kbd{margin-left:auto;color:var(--muted);font:10px "Segoe UI",sans-serif}.zoom-row{height:45px;display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--muted);font-size:12px}.zoom-row strong{min-width:42px;text-align:center;color:var(--fg)}.zoom-row button{width:28px;height:28px;font-size:15px}.zoom-row span{flex:1}.find-panel{position:fixed;z-index:2147483647;top:104px;right:14px;width:min(410px,calc(100vw - 28px));height:46px;display:none;align-items:center;gap:7px;padding:6px;border:1px solid var(--line);border-radius:13px;background:var(--bar-bg);box-shadow:0 18px 55px rgba(0,0,0,.4);pointer-events:auto}.find-panel.open{display:flex}.find-panel input{height:32px;min-width:0;flex:1;padding:0 9px;border:1px solid var(--line);border-radius:8px;outline:0;background:var(--field)}.find-panel span{max-width:70px;color:var(--muted);font-size:10px;white-space:nowrap}.find-panel button{width:30px;height:30px}.menu-divider{height:1px;margin:6px 3px;background:var(--line)}
-        .overlay{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,7,15,.68);backdrop-filter:blur(7px);pointer-events:auto}.overlay.open{display:flex}.panel{width:min(940px,100%);height:min(720px,calc(100vh - 40px));display:flex;overflow:hidden;border:1px solid var(--line);border-radius:20px;color:var(--fg);background:var(--bar-bg);box-shadow:0 28px 90px rgba(0,0,0,.56)}.settings-nav{width:218px;flex:0 0 218px;display:flex;flex-direction:column;padding:20px 12px;background:var(--sub-bg);border-right:1px solid var(--line)}.settings-brand{display:flex;align-items:center;gap:10px;margin:0 7px 24px;font-weight:800;font-size:15px}.settings-brand .logo{width:33px;height:33px}.nav-caption{padding:0 10px 8px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}.nav-item{height:39px;display:flex;align-items:center;gap:10px;padding:0 11px;margin:2px 0;border:0;border-radius:9px;background:transparent;text-align:left;font-size:13px;color:var(--muted)}.nav-item.active{color:var(--fg);background:var(--active);box-shadow:inset 3px 0 var(--accent)}.nav-item span:first-child{width:20px;text-align:center;font-size:16px}.settings-content{min-width:0;flex:1;display:flex;flex-direction:column}.settings-head{height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:space-between;padding:0 25px;border-bottom:1px solid var(--line)}.settings-head h2{margin:0;font-size:19px;font-weight:750}.settings-scroll{flex:1;overflow:auto;padding:21px 26px}.settings-page{display:none;max-width:650px}.settings-page.active{display:block}.page-intro{margin:0 0 19px;color:var(--muted);font-size:12px;line-height:1.5}.setting{display:grid;grid-template-columns:1fr minmax(150px,220px);align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}.setting strong{display:block;font-size:13px}.setting small{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.45}.setting select,.setting input[type=color],.setting input[type=text],.setting input[type=file],.setting textarea{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;color:var(--fg);background:var(--field);padding:0 10px;font:12px "Segoe UI",sans-serif}.setting textarea{min-height:84px;height:auto;resize:vertical;padding:9px 10px;line-height:1.45;font:12px "Segoe UI",sans-serif}.setting input[type=color]{padding:4px}.setting input[type=checkbox]{width:18px;height:18px;justify-self:end;accent-color:var(--accent)}.setting button,.settings-actions button,.download-actions button,.download-row button{height:34px;width:auto;flex:0 0 auto;padding:0 12px;font:12px "Segoe UI",sans-serif}.settings-actions{height:61px;flex:0 0 61px;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 24px;border-top:1px solid var(--line)}.settings-actions .save{color:#101629;border:0;background:linear-gradient(135deg,var(--accent2),var(--accent));font-weight:800}.settings-status{min-height:16px;margin:0 25px 7px;color:var(--accent2);font-size:11px}
+        .overlay{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,7,15,.68);backdrop-filter:blur(7px);pointer-events:auto}.overlay.open{display:flex}.panel{width:min(940px,100%);height:min(720px,calc(100vh - 40px));display:flex;overflow:hidden;border:1px solid var(--line);border-radius:20px;color:var(--fg);background:var(--bar-bg);box-shadow:0 28px 90px rgba(0,0,0,.56)}.settings-nav{width:218px;flex:0 0 218px;min-height:0;display:flex;flex-direction:column;overflow:auto;padding:20px 12px;background:var(--sub-bg);border-right:1px solid var(--line)}.settings-brand{display:flex;align-items:center;gap:10px;margin:0 7px 24px;font-weight:800;font-size:15px}.settings-brand .logo{width:33px;height:33px}.nav-caption{padding:0 10px 8px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}.nav-item{height:39px;display:flex;align-items:center;gap:10px;padding:0 11px;margin:2px 0;border:0;border-radius:9px;background:transparent;text-align:left;font-size:13px;color:var(--muted)}.nav-item.active{color:var(--fg);background:var(--active);box-shadow:inset 3px 0 var(--accent)}.nav-item span:first-child{width:20px;text-align:center;font-size:16px}.settings-content{min-width:0;min-height:0;flex:1;display:flex;flex-direction:column}.settings-head{height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:space-between;padding:0 25px;border-bottom:1px solid var(--line)}.settings-head h2{margin:0;font-size:19px;font-weight:750}.settings-scroll{min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;padding:21px 26px}.settings-page{display:none;max-width:650px}.settings-page.active{display:block}.page-intro{margin:0 0 19px;color:var(--muted);font-size:12px;line-height:1.5}.setting{display:grid;grid-template-columns:1fr minmax(150px,220px);align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}.setting strong{display:block;font-size:13px}.setting small{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.45}.setting select,.setting input[type=color],.setting input[type=text],.setting input[type=file],.setting textarea{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;color:var(--fg);background:var(--field);padding:0 10px;font:12px "Segoe UI",sans-serif}.setting textarea{min-height:84px;height:auto;resize:vertical;padding:9px 10px;line-height:1.45;font:12px "Segoe UI",sans-serif}.setting input[type=color]{padding:4px}.setting input[type=checkbox]{width:18px;height:18px;justify-self:end;accent-color:var(--accent)}.setting button,.settings-actions button,.download-actions button,.download-row button{height:34px;width:auto;flex:0 0 auto;padding:0 12px;font:12px "Segoe UI",sans-serif}.settings-actions{height:61px;flex:0 0 61px;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 24px;border-top:1px solid var(--line)}.settings-actions .save{color:#101629;border:0;background:linear-gradient(135deg,var(--accent2),var(--accent));font-weight:800}.settings-status{min-height:16px;margin:0 25px 7px;color:var(--accent2);font-size:11px}
         .downloads-panel{position:fixed;z-index:2147483647;right:14px;top:104px;width:min(470px,calc(100vw - 28px));max-height:calc(100vh - 125px);display:none;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--bar-bg);box-shadow:0 22px 70px rgba(0,0,0,.5);pointer-events:auto}.downloads-panel.open{display:flex}.downloads-head{height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line)}.downloads-head strong{font-size:15px}.downloads-actions{display:flex;gap:7px}.downloads-actions button{width:auto;height:30px;padding:0 9px;font-size:11px}.downloads-list{overflow:auto;padding:8px}.download-empty{padding:25px 14px;text-align:center;color:var(--muted);font-size:12px}.download-row{padding:12px;margin:6px 0;border:1px solid var(--line);border-radius:12px;background:var(--sub-bg)}.download-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.download-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:700}.download-state{flex:0 0 auto;color:var(--muted);font-size:10px}.download-meta{margin-top:5px;color:var(--muted);font-size:10px}.progress-track{height:5px;margin-top:10px;border-radius:99px;background:var(--field);overflow:hidden}.progress-fill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2))}.progress-fill.indeterminate{width:34%;animation:download-move 1.15s ease-in-out infinite alternate}@keyframes download-move{from{transform:translateX(0)}to{transform:translateX(195%)}}.download-actions{display:flex;gap:7px;margin-top:9px}.download-actions button{height:28px;font-size:10px}
         .companion{position:fixed;right:8px;bottom:8px;z-index:2147483646;display:flex;align-items:flex-end;gap:4px;pointer-events:none;filter:drop-shadow(0 8px 20px rgba(0,0,0,.34));transition:opacity .2s,transform .2s}.companion.hidden{display:none}.companion-avatar{position:relative;perspective:900px;transform-style:preserve-3d;pointer-events:auto;width:196px;height:196px;flex:0 0 196px;padding:0;border:0;background:transparent;overflow:visible;cursor:pointer}.companion-avatar:hover{transform:translateY(-3px) rotateY(-2deg)}.companion-fallback{display:block;width:196px;height:196px;background-image:url("__EBLAN_COMPANION_DATA__");background-size:200% 200%;background-position:0 0;animation:companion-idle 7s steps(1,end) infinite,avatar-float 6.8s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(0,0,0,.2));transform-origin:50% 88%;will-change:background-position,transform}@keyframes companion-idle{0%,21%{background-position:0 0}22%,45%{background-position:100% 0}46%,69%{background-position:0 100%}70%,100%{background-position:100% 100%}}@keyframes avatar-float{0%,100%{transform:translate3d(0,0,0) rotate(-1deg)}50%{transform:translate3d(0,-7px,0) rotate(1.2deg)}}.companion-label{pointer-events:none;position:absolute;right:199px;bottom:17px;padding:7px 10px;border:1px solid var(--line);border-radius:12px 12px 3px 12px;color:var(--fg);background:var(--bar-bg);font:11px "Segoe UI",sans-serif;white-space:nowrap}.companion-close{pointer-events:auto;position:absolute;right:4px;top:-3px;width:23px;height:23px;border-radius:8px;font-size:13px}.ai-panel{position:fixed;right:211px;bottom:12px;z-index:50;width:min(380px,calc(100vw - 220px));height:min(470px,calc(100vh - 40px));display:none;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:17px;color:var(--fg);background:var(--bar-bg);box-shadow:0 22px 65px rgba(0,0,0,.48);pointer-events:auto}.ai-panel.open{display:flex;animation:ai-panel-in .18s ease-out}@keyframes ai-panel-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}.ai-head{height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;border-bottom:1px solid var(--line)}.ai-head strong{font-size:13px}.ai-head small{display:block;margin-top:3px;color:var(--muted);font-size:10px}.ai-messages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}.ai-message{max-width:91%;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--sub-bg);font:12px/1.5 "Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}.ai-message.user{align-self:flex-end;background:var(--active);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}.ai-message.assistant{align-self:flex-start}.ai-message.assistant::selection{background:color-mix(in srgb,var(--accent) 45%,transparent)}.ai-compose{flex:0 0 auto;padding:10px;border-top:1px solid var(--line);display:flex;gap:7px;align-items:flex-end}.ai-compose textarea{flex:1;min-width:0;min-height:40px;max-height:100px;resize:vertical;padding:9px;border:1px solid var(--line);border-radius:10px;color:var(--fg);background:var(--field);font:12px/1.4 "Segoe UI",sans-serif}.ai-compose button{width:38px;height:38px;flex:0 0 38px;color:#101629;border:0;background:linear-gradient(135deg,var(--accent2),var(--accent));font-weight:800}.ai-compose button:disabled{opacity:.45;cursor:default}.ai-status{padding:0 12px 8px;color:var(--muted);font-size:10px}.ai-empty{color:var(--muted);font-size:11px;line-height:1.55;padding:6px 2px}
         .ai-settings-page{max-width:760px;width:100%}.ai-settings-hero{display:flex;align-items:center;gap:13px;margin:0 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 12%,var(--sub-bg)),var(--sub-bg))}.ai-hero-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;color:#111629;background:linear-gradient(135deg,var(--accent2),var(--accent));font-size:22px;font-weight:900}.ai-settings-hero h3{margin:0;color:var(--fg);font-size:15px}.ai-settings-hero p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.45}.ai-settings-card{margin:0 0 13px;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--sub-bg) 78%,transparent)}.ai-field{display:flex;min-width:0;flex-direction:column;gap:6px}.ai-field label{font-size:12px;font-weight:750;color:var(--fg)}.ai-field input,.ai-field select,.ai-field textarea{width:100%;min-width:0;min-height:38px;border:1px solid var(--line);border-radius:9px;color:var(--fg);background:var(--field);padding:8px 10px;font:12px "Segoe UI",sans-serif;outline:0}.ai-field textarea{min-height:76px;resize:vertical;line-height:1.45}.ai-field input:focus,.ai-field select:focus,.ai-field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}.ai-field small,.ai-check-row small{display:block;color:var(--muted);font-size:10px;line-height:1.45}.ai-field-wide{margin-bottom:13px}.ai-fields-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:13px}.optional{font-size:10px;font-weight:500;color:var(--muted)}.ai-test-row{display:flex;align-items:center;gap:13px;padding-top:12px;border-top:1px solid var(--line)}.ai-test-button{height:36px;min-width:175px;padding:0 14px;color:#101629;border:0;background:linear-gradient(135deg,var(--accent2),var(--accent));font-size:12px;font-weight:800}.ai-test-button:disabled{opacity:.7;cursor:wait}.ai-connection-state{display:flex;align-items:flex-start;gap:8px;min-width:0;color:var(--muted);font-size:11px;line-height:1.45}.ai-connection-state[data-state=ok]{color:#79d9af}.ai-connection-state[data-state=error]{color:#f29a9a}.ai-state-dot{width:8px;height:8px;flex:0 0 8px;margin-top:3px;border-radius:50%;background:#8792a8}.ai-connection-state[data-state=ok] .ai-state-dot{background:#45c78a}.ai-connection-state[data-state=error] .ai-state-dot{background:#e16f77}.ai-connection-state[data-state=checking] .ai-state-dot{background:var(--accent2);animation:ai-dot-pulse .9s infinite alternate}@keyframes ai-dot-pulse{to{opacity:.35;transform:scale(.75)}}.ai-card-title{display:flex;flex-direction:column;gap:4px;margin-bottom:13px}.ai-card-title strong{font-size:13px}.ai-card-title span{font-size:10px;color:var(--muted)}.ai-check-row{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.ai-check-row input{width:17px;height:17px;flex:0 0 17px;margin:1px 0 0;accent-color:var(--accent)}.ai-check-row strong{display:block;margin-bottom:3px;font-size:11px}.ai-footer-note{margin:8px 2px;color:var(--muted);font-size:10px;line-height:1.5}.ai-settings-page .ai-settings-card .ai-field:last-child{margin-bottom:0}
@@ -82,7 +82,7 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
         @media(max-width:520px){.address-wrap{flex:1 1 150px;width:auto;max-width:none;min-width:90px}.settings-nav{width:54px;flex-basis:54px;padding:12px 6px}.settings-brand span,.nav-caption,.nav-item span:last-child{display:none}.nav-item{justify-content:center;padding:0}.nav-item span:first-child{width:auto}.settings-head{padding:0 14px}.settings-head h2{font-size:15px}.settings-scroll{padding:12px}.setting{grid-template-columns:1fr;gap:8px}.setting input[type=checkbox]{justify-self:start}.ai-fields-grid{grid-template-columns:1fr}.ai-test-button{width:100%}.settings-actions{padding:0 10px}.companion-avatar{width:102px;height:102px;flex-basis:102px}.companion-fallback{width:102px;height:102px}.companion-label{display:none}.ai-panel{right:110px;width:min(320px,calc(100vw - 120px))}}
       </style>
       <div class="chrome">
-        <div class="tabsbar" id="tabsbar"><div class="tabs-list" id="tabs-list"></div></div>
+        <div class="tabsbar" id="tabsbar"><div class="tabs-list" id="tabs-list"></div><button class="tab-add" id="new-tab" type="button" title="Новая вкладка (Ctrl+T)" aria-label="Новая вкладка">＋</button></div>
         <div class="bar">
           <button class="bar-btn" id="back" title="Назад (Alt+←)" aria-label="Назад">‹</button>
           <button class="bar-btn" id="forward" title="Вперёд (Alt+→)" aria-label="Вперёд">›</button>
@@ -129,7 +129,7 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
           </aside>
           <section class="settings-content">
             <header class="settings-head"><h2 id="settings-title">Основные</h2><button id="close-settings" title="Закрыть">×</button></header>
-            <div class="settings-scroll">
+            <div class="settings-scroll" id="settings-scroll">
               <section class="settings-page active" data-section="general">
                 <p class="page-intro">Основные параметры EblanBrowser: поиск, стартовая страница и системная интеграция.</p>
                 <div class="setting"><span><strong>Поисковая система</strong><small>Используется в адресной строке и на новой вкладке.</small></span><select id="setting-search"><option value="yandex">Яндекс</option><option value="google">Google</option><option value="duckduckgo">DuckDuckGo</option></select></div>
@@ -195,7 +195,7 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
                 <p class="ai-footer-note">Для управления браузером модель должна поддерживать OpenAI-compatible tool/function calling. Запрос проверки имеет лимит 6 секунд; если сервер не ответит, интерфейс покажет ошибку и кнопку можно будет нажать снова. Для локального API CORS не требуется: запрос отправляет Rust-бэкенд браузера.</p>
               </section>
               <section class="settings-page" data-section="about">
-                <p class="page-intro">EblanBrowser 0.8.2</p>
+                <p class="page-intro">EblanBrowser 0.8.4</p>
                 <div class="setting"><span><strong>Движок страниц</strong><small>Системный WebView2 на Windows (Microsoft Edge Chromium). Версия зависит от установленного WebView2 Runtime.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">WebView2</span></div>
                 <div class="setting"><span><strong>Управление вкладками</strong><small>Каждая вкладка — отдельный WebView; профиль и cookies общие.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">До 30 вкладок</span></div>
                 <div class="setting"><span><strong>Горячие клавиши</strong><small>Ctrl+T — новая · Ctrl+W — закрыть · Ctrl+Tab — следующая · Ctrl+L — адрес · Ctrl+J — загрузки · Alt+, — настройки.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">Справка</span></div>
@@ -224,60 +224,119 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
     let chromeObserver = null;
     let rootObserver = null;
     let placingChrome = false;
-    let lastActiveTabId = null;
+    let originalRootPaddingTop = null;
+    let expectedRootPaddingTop = '';
+    let pageChromeOffsetHeight = 0;
+    const pageTopOffsets = new WeakMap();
+    const offsetTopLayer = (element, px) => {
+      if (!element || element.nodeType !== 1 || element === host || host.contains(element)) return;
+      const previous = pageTopOffsets.get(element);
+      const style = getComputedStyle(element);
+      if (style.position !== 'fixed' && style.position !== 'sticky') return;
+      const top = style.top;
+      if (!previous && (top === 'auto' || !Number.isFinite(parseFloat(top)) || parseFloat(top) >= px)) return;
+      const baseTop = previous ? previous.baseTop : Math.max(0, parseFloat(top) || 0);
+      if (!previous) pageTopOffsets.set(element, { baseTop });
+      const desiredTop = Math.round(px + baseTop);
+      if (Math.abs((parseFloat(style.top) || 0) - desiredTop) > 0.5) {
+        element.style.setProperty('top', desiredTop + 'px', 'important');
+      }
+    };
+    const scanTopLayers = (root, px) => {
+      if (!root || root.nodeType !== 1) return;
+      offsetTopLayer(root, px);
+      if (root.querySelectorAll) root.querySelectorAll('*').forEach(element => offsetTopLayer(element, px));
+    };
     const ensureChromePlacement = height => {
       const body = document.body;
-      if (!body || placingChrome) return;
+      const root = document.documentElement;
+      if (!body || !root || placingChrome) return;
       placingChrome = true;
       try {
-        const px = Math.max(70, Math.min(150, Number(height) || 96));
-        // Browser chrome must not participate in the site's flex/grid/sticky layout.
-        // A fixed overlay plus a dedicated spacer keeps it visible on YouTube and SPAs.
+        const px = Math.max(70, Math.min(160, Number(height) || 96));
+        if (originalRootPaddingTop === null) {
+          originalRootPaddingTop = getComputedStyle(root).paddingTop || '0px';
+        }
+        expectedRootPaddingTop = `calc(${originalRootPaddingTop} + ${px}px)`;
+        if (root.style.getPropertyValue('padding-top') !== expectedRootPaddingTop) {
+          root.style.setProperty('padding-top', expectedRootPaddingTop, 'important');
+        }
+        root.style.setProperty('--eblan-toolbar-height', px + 'px');
+        root.style.setProperty('scroll-padding-top', px + 'px', 'important');
+
+        // Keep browser chrome in its own fixed band. The document root reserves
+        // the same height, so page content starts below it without adding a
+        // fake flex/grid child to the site's body layout.
         host.style.setProperty('position', 'fixed', 'important');
         host.style.setProperty('top', '0', 'important');
         host.style.setProperty('left', '0', 'important');
         host.style.setProperty('right', '0', 'important');
         host.style.setProperty('width', '100vw', 'important');
-        host.style.setProperty('height', 'auto', 'important');
+        host.style.setProperty('height', px + 'px', 'important');
+        host.style.setProperty('box-sizing', 'border-box', 'important');
         host.style.setProperty('display', 'block', 'important');
         host.style.setProperty('z-index', '2147483647', 'important');
         host.style.setProperty('pointer-events', 'none', 'important');
-        document.documentElement.style.setProperty('--eblan-toolbar-height', px + 'px');
-        document.documentElement.style.setProperty('scroll-padding-top', px + 'px', 'important');
-        let spacer = body.querySelector('#__eblan_browser_chrome_spacer');
-        if (!spacer) {
-          spacer = document.createElement('div');
-          spacer.id = '__eblan_browser_chrome_spacer';
-          spacer.setAttribute('aria-hidden', 'true');
-          spacer.style.cssText = 'display:block!important;width:100%!important;height:' + px + 'px!important;min-height:' + px + 'px!important;max-height:' + px + 'px!important;flex:0 0 100%!important;grid-column:1/-1!important;pointer-events:none!important;';
-        } else {
-          spacer.style.setProperty('height', px + 'px', 'important');
-          spacer.style.setProperty('min-height', px + 'px', 'important');
-          spacer.style.setProperty('max-height', px + 'px', 'important');
-        }
-        if (body.firstChild !== host) body.insertBefore(host, body.firstChild);
-        if (host.nextSibling !== spacer) body.insertBefore(spacer, host.nextSibling);
+        host.style.setProperty('overflow', 'visible', 'important');
+        // Mount beside <body>, not inside the site's layout tree. This avoids
+        // inherited transforms, flex/grid containers and body-level stacking contexts.
+        if (!host.isConnected) root.appendChild(host);
+
         if (observedChromeBody !== body) {
           observedChromeBody = body;
           if (chromeObserver) chromeObserver.disconnect();
-          chromeObserver = new MutationObserver(() => {
-            if (document.body !== observedChromeBody || placingChrome) return;
-            if (!host.isConnected || !spacer.isConnected) ensureChromePlacement(px);
+          chromeObserver = new MutationObserver(records => {
+            if (placingChrome) return;
+            if (document.body !== observedChromeBody || !host.isConnected) {
+              ensureChromePlacement(px);
+              return;
+            }
+            for (const record of records) {
+              if (record.type === 'attributes') offsetTopLayer(record.target, px);
+              if (record.type === 'childList') record.addedNodes.forEach(node => scanTopLayers(node, px));
+            }
           });
-          chromeObserver.observe(body, { childList: true });
+          chromeObserver.observe(body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
         }
-        if (!rootObserver && document.documentElement) {
+        if (pageChromeOffsetHeight !== px) {
+          pageChromeOffsetHeight = px;
+          scanTopLayers(body, px);
+        }
+        if (!rootObserver) {
           rootObserver = new MutationObserver(() => {
-            if (document.body && document.body !== observedChromeBody) ensureChromePlacement(px);
+            if (placingChrome) return;
+            if ((document.body && document.body !== observedChromeBody) || !host.isConnected) {
+              ensureChromePlacement(px);
+              return;
+            }
+            if (root.style.getPropertyValue('padding-top') !== expectedRootPaddingTop) {
+              ensureChromePlacement(px);
+            }
           });
-          rootObserver.observe(document.documentElement, { childList: true });
+          rootObserver.observe(root, { childList: true, attributes: true, attributeFilter: ['style'] });
         }
       } finally {
         placingChrome = false;
       }
     };
     let browserData = {settings:{theme:'midnight',accent_color:'#a78bfa',search_engine:'yandex',compact_tabs:false,show_pinned_bar:true,show_companion:true,new_tab:'home',zoom_level:1,home_background:'aurora',home_background_image:'',ai_endpoint:'http://localhost:13372/v1',ai_model:'qwen3:8b',ai_assistant_name:'Мира',ai_personality:'friendly',ai_custom_instructions:'',ai_page_context:false,ai_key_configured:false},pinned_pages:[],tabs:[],downloads:[],active_tab_id:TAB_ID};
-    const post = message => { if(window.ipc && typeof window.ipc.postMessage==='function') { try { window.ipc.postMessage(JSON.stringify({...message,tab_id:TAB_ID,ipc_token:IPC_TOKEN})); return true; } catch (_) {} } return false; };
+    const post = message => {
+      const payload = JSON.stringify({...message,tab_id:TAB_ID,ipc_token:IPC_TOKEN});
+      try {
+        if (window.ipc && typeof window.ipc.postMessage === 'function') {
+          window.ipc.postMessage(payload);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const bridge = window.chrome && window.chrome.webview;
+        if (bridge && typeof bridge.postMessage === 'function') {
+          bridge.postMessage(payload);
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    };
     const setStatus = message => { $('settings-status').textContent=message||''; };
     const updateVpnDisplay=()=>{const active=!!browserData.vpn_active;$('vpn-button').textContent=active?'●':'◈';$('vpn-button').classList.toggle('vpn-active',active);$('vpn-button').title=active?'VPN подключён — отключить':'Встроенный VPN';if($('vpn-status'))$('vpn-status').textContent=browserData.vpn_status||'VPN отключён';if($('vpn-toggle-settings'))$('vpn-toggle-settings').textContent=active?'Отключить VPN':'Подключить VPN';if($('vpn-toggle-settings'))$('vpn-toggle-settings').disabled=!browserData.vpn_configured&&!active;};
     window.__eblanSetVpnStatus=message=>{browserData.vpn_status=String(message||'');updateVpnDisplay();};
@@ -319,7 +378,7 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
       const showPins=pins.length>0&&browserData.settings.show_pinned_bar!==false;
       $('pinsbar').classList.toggle('visible',showPins);
       const chromeHeight=(browserData.settings.compact_tabs?34:39)+57+(showPins?29:0);ensureChromePlacement(chromeHeight);
-      pins.forEach(pin=>{const item=document.createElement('div');item.className='pin-item';const open=document.createElement('button');open.className='pin-open';open.type='button';open.title=pin.url;open.textContent=pin.title||pin.url;open.addEventListener('click',()=>post({type:'navigate',url:pin.url}));const remove=document.createElement('button');remove.className='pin-remove';remove.type='button';remove.textContent='×';remove.title='Убрать из закреплённых';remove.addEventListener('click',()=>post({type:'remove_pin',url:pin.url}));item.append(open,remove);items.append(item);});
+      pins.forEach(pin=>{const item=document.createElement('div');item.className='pin-item';const open=document.createElement('button');open.className='pin-open';open.type='button';open.title=pin.url;open.textContent=pin.title||pin.url;open.addEventListener('click',()=>{try{location.assign(pin.url);}catch(_){post({type:'navigate',url:pin.url});}});const remove=document.createElement('button');remove.className='pin-remove';remove.type='button';remove.textContent='×';remove.title='Убрать из закреплённых';remove.addEventListener('click',()=>post({type:'remove_pin',url:pin.url}));item.append(open,remove);items.append(item);});
       const isHome=document.documentElement.dataset.eblanHome==='true';const current=!isHome&&pins.some(pin=>pin.url===location.href);$('pin').disabled=isHome;$('pin').textContent=current?'★':'☆';$('pin').classList.toggle('active',current);
     };
     const renderTabs = () => {
@@ -364,11 +423,6 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
           lastActiveTabId = tab.id;
         }
       });
-      const add = document.createElement('button');
-      add.className = 'tab-add'; add.id = 'new-tab'; add.type = 'button';
-      add.title = 'Новая вкладка (Ctrl+T)'; add.setAttribute('aria-label', 'Новая вкладка'); add.textContent = '＋';
-      add.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); post({type:'new_tab'}); });
-      root.append(add);
       root.style.pointerEvents = 'auto';
       if (tabs.length && tabs[tabs.length - 1].id === browserData.active_tab_id) root.scrollLeft = root.scrollWidth;
     };
@@ -383,7 +437,19 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
     const changeZoom = value => {const zoom=Math.min(2,Math.max(.5,Math.round(value*100)/100));browserData.settings.zoom_level=zoom;$('zoom-label').textContent=Math.round(zoom*100)+'%';$('setting-zoom').value=String(zoom);post({type:'set_zoom',zoom});};
     const openFind = () => {$('menu-panel').classList.remove('open');hideDownloads();$('find-panel').classList.add('open');$('find-query').focus();$('find-query').select();};
     const findInPage = backwards => {const q=$('find-query').value;if(!q){$('find-status').textContent='';return;}const found=window.find(q,false,!!backwards,true,false,false);$('find-status').textContent=found?'Найдено':'Нет совпадений';};
-    const setSettingsPage = name => {shadow.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===name));shadow.querySelectorAll('.settings-page').forEach(p=>p.classList.toggle('active',p.dataset.section===name));const titles={general:'Основные',appearance:'Внешний вид',downloads:'Загрузки',privacy:'Конфиденциальность',vpn:'VPN и Happ',ai:'Нейросеть',about:'О программе'};$('settings-title').textContent=titles[name]||'Настройки';};
+    const setSettingsPage = name => {
+      const target = shadow.querySelector(`.settings-page[data-section="${name}"]`);
+      if (!target) { setStatus('Раздел настроек не найден: ' + name); return; }
+      shadow.querySelectorAll('.nav-item').forEach(button => {
+        const active = button.dataset.page === name;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-current', active ? 'page' : 'false');
+      });
+      shadow.querySelectorAll('.settings-page').forEach(page => page.classList.toggle('active', page === target));
+      $('settings-title').textContent = ({general:'Основные',appearance:'Внешний вид',downloads:'Загрузки',privacy:'Конфиденциальность',vpn:'VPN и Happ',ai:'Нейросеть',about:'О программе'})[name] || 'Настройки';
+      $('settings-scroll').scrollTop = 0;
+      target.scrollIntoView({block:'start'});
+    };
     const openSettings = (page='general') => {if(aiCheckTimer){clearTimeout(aiCheckTimer);aiCheckTimer=null;}activeAiCheckId=++aiCheckSequence;const s=browserData.settings;$('setting-theme').value=s.theme||'midnight';$('setting-accent').value=s.accent_color||'#a78bfa';$('setting-search').value=s.search_engine||'yandex';$('setting-zoom').value=String(s.zoom_level||1);$('setting-compact').checked=!!s.compact_tabs;$('setting-pins').checked=s.show_pinned_bar!==false;$('setting-companion').checked=s.show_companion!==false;$('setting-newtab').value=s.new_tab||'home';$('setting-home-background').value=s.home_background||'aurora';$('setting-home-background-file').value='';$('home-background-status').textContent=(s.home_background_image||'').startsWith('local:')?'Свой фон уже сохранён в профиле.':'Пользовательский фон не выбран.';$('setting-ai-endpoint').value=s.ai_endpoint||'http://localhost:13372/v1';$('setting-ai-model').value=s.ai_model||'qwen3:8b';$('ai-connection-status').dataset.state='idle';$('ai-connection-status').innerHTML='<span class=\"ai-state-dot\"></span><span>Подключение ещё не проверялось.</span>';$('test-ai-connection').disabled=false;$('test-ai-connection').textContent='Проверить подключение';$('setting-ai-name').value=s.ai_assistant_name||'Мира';$('setting-ai-personality').value=s.ai_personality||'friendly';$('setting-ai-custom-instructions').value=s.ai_custom_instructions||'';$('setting-ai-page-context').checked=!!s.ai_page_context;$('setting-ai-key').value='';$('setting-ai-clear').checked=false;$('ai-key-note').textContent=s.ai_key_configured?'API key уже сохранён. Оставь поле пустым, чтобы не менять его.':'Необязательно для локальной Ollama. Ключ хранится в локальном settings.json профиля браузера без шифрования; не используй на общем компьютере.';$('downloads-location').textContent=browserData.downloads_dir||'Папка «Загрузки» пользователя Windows';updateVpnDisplay();setStatus('');setSettingsPage(page);$('menu-panel').classList.remove('open');hideDownloads();$('find-panel').classList.remove('open');$('settings-overlay').classList.add('open');};
     const closeSettings=()=>{$('settings-overlay').classList.remove('open');};
     const navigate = () => {
@@ -398,8 +464,14 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
       }
       try{const parsed=new URL(target);if(!['http:','https:'].includes(parsed.protocol))throw new Error('Unsupported URL scheme');target=parsed.href;}
       catch(_){$('address').setCustomValidity('Введи адрес сайта или поисковый запрос.');$('address').reportValidity();return;}
-      address.value=target;address.blur();
-      if(!post({type:'navigate',url:target})){location.assign(target);}
+      address.value=target;
+      address.blur();
+      // Navigation is a native WebView operation. Assigning the URL directly
+      // avoids losing searches when an IPC message races a document transition.
+      try { location.assign(target); }
+      catch (_) {
+        if (!post({type:'navigate',url:target})) setStatus('Не удалось открыть адрес: ' + target);
+      }
     };
     const getFavicon = () => {const node=document.querySelector('link[rel~="icon"],link[rel="shortcut icon"]');if(!node)return '';try{const icon=new URL(node.href,location.href);return /^https?:$/.test(icon.protocol)?icon.href:'';}catch(_){return '';}};
     const syncAddress = () => {const isHome=document.documentElement.dataset.eblanHome==='true';if(shadow.activeElement!==address)address.value=isHome?'':location.href;renderPins();post({type:'tab_info',title:document.title||(isHome?'Новая вкладка':location.hostname),url:isHome?'eblanbrowser://home':location.href,favicon:isHome?'':getFavicon()});};
@@ -408,7 +480,18 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
     $('downloads-button').addEventListener('click',showDownloads);$('vpn-button').addEventListener('click',()=>{if(browserData.vpn_configured||browserData.vpn_active)post({type:'toggle_vpn'});else openSettings('vpn');});$('vpn-toggle-settings').addEventListener('click',()=>post({type:'toggle_vpn'}));$('vpn-config-file').addEventListener('change',()=>{const file=$('vpn-config-file').files&&$('vpn-config-file').files[0];if(file){if(file.size>1024*1024){setStatus('Конфигурация больше 1 МБ.');return;}$('vpn-status').textContent='Выбран профиль: '+file.name;}});$('vpn-import-config').addEventListener('click',()=>{const file=$('vpn-config-file').files&&$('vpn-config-file').files[0];if(!file){setStatus('Сначала выбери JSON-конфигурацию sing-box.');return;}const reader=new FileReader();reader.onload=()=>{if(typeof reader.result==='string'){post({type:'import_vpn_config',config_json:reader.result});$('vpn-status').textContent='Проверяю профиль…';}};reader.onerror=()=>setStatus('Не удалось прочитать файл конфигурации.');reader.readAsText(file);});$('close-downloads').addEventListener('click',hideDownloads);$('open-download-folder').addEventListener('click',()=>post({type:'open_downloads_folder'}));$('clear-downloads').addEventListener('click',()=>post({type:'clear_downloads'}));
     $('menu-button').addEventListener('click',()=>{hideDownloads();$('find-panel').classList.remove('open');$('menu-panel').classList.toggle('open');});$('menu-newtab').addEventListener('click',()=>post({type:'new_tab'}));$('zoom-out').addEventListener('click',()=>changeZoom((browserData.settings.zoom_level||1)-.1));$('zoom-in').addEventListener('click',()=>changeZoom((browserData.settings.zoom_level||1)+.1));$('zoom-reset').addEventListener('click',()=>changeZoom(1));$('menu-downloads').addEventListener('click',showDownloads);$('menu-find').addEventListener('click',openFind);$('menu-print').addEventListener('click',()=>{post({type:'print'});$('menu-panel').classList.remove('open');});$('menu-clear-data').addEventListener('click',()=>{if(confirm('Удалить cookies и кэш сайтов?'))post({type:'clear_browsing_data'});$('menu-panel').classList.remove('open');});$('menu-settings').addEventListener('click',()=>openSettings('general'));$('menu-vpn').addEventListener('click',()=>openSettings('vpn'));$('menu-home').addEventListener('click',()=>{ $('menu-panel').classList.remove('open');post({type:'home'});});
     $('close-settings').addEventListener('click',closeSettings);$('cancel-settings').addEventListener('click',closeSettings);$('find-close').addEventListener('click',()=>{$('find-panel').classList.remove('open');});$('find-next').addEventListener('click',()=>findInPage(false));$('find-prev').addEventListener('click',()=>findInPage(true));$('find-query').addEventListener('input',()=>findInPage(false));$('find-query').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findInPage(e.shiftKey);}else if(e.key==='Escape')$('find-panel').classList.remove('open');});$('settings-overlay').addEventListener('click',e=>{if(e.target===$('settings-overlay'))closeSettings();});
-    shadow.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>setSettingsPage(button.dataset.page)));
+    shadow.querySelector('.settings-nav').addEventListener('click', event => {
+      const button = event.target && event.target.closest ? event.target.closest('.nav-item') : null;
+      if (!button) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setSettingsPage(button.dataset.page);
+    });
+    $('new-tab').addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!post({type:'new_tab'})) setStatus('Не удалось связаться с браузером. Попробуй Ctrl+T.');
+    });
     $('save-settings').addEventListener('click',()=>{const settings={theme:$('setting-theme').value,accent_color:$('setting-accent').value,search_engine:$('setting-search').value,zoom_level:parseFloat($('setting-zoom').value)||1,compact_tabs:$('setting-compact').checked,show_pinned_bar:$('setting-pins').checked,show_companion:$('setting-companion').checked,new_tab:$('setting-newtab').value,home_background:$('setting-home-background').value,home_background_image:browserData.settings.home_background_image||'',ai_endpoint:$('setting-ai-endpoint').value.trim(),ai_model:$('setting-ai-model').value.trim(),ai_assistant_name:$('setting-ai-name').value.trim(),ai_personality:$('setting-ai-personality').value,ai_custom_instructions:$('setting-ai-custom-instructions').value,ai_page_context:$('setting-ai-page-context').checked};const key=$('setting-ai-key').value.trim();if(key)settings.ai_api_key=key;const clearAiKey=$('setting-ai-clear').checked;post({type:'save_settings',settings,clear_ai_key:clearAiKey});post({type:'set_zoom',zoom:settings.zoom_level});const publicSettings={...settings};delete publicSettings.ai_api_key;browserData.settings={...browserData.settings,...publicSettings,ai_key_configured:clearAiKey?false:(!!key||browserData.settings.ai_key_configured)};applySettings(browserData.settings);$('setting-ai-key').value='';$('setting-ai-clear').checked=false;setStatus('Настройки сохранены.');});
     // Persist settings automatically as soon as a setting is changed. The API key remains explicit-save only.
     ['setting-theme','setting-accent','setting-search','setting-zoom','setting-compact','setting-pins','setting-companion','setting-newtab','setting-home-background','setting-ai-endpoint','setting-ai-model','setting-ai-name','setting-ai-personality','setting-ai-custom-instructions','setting-ai-page-context'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',()=>$('save-settings').click());});

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.4
+- Moved the new-tab button out of the horizontally scrolling tab list so it remains stable and aligned.
+- Reworked toolbar placement: the browser bar stays fixed while the document root reserves its height; removed the injected flex/grid spacer that could distort sites.
+- Made address-bar navigation use the WebView's direct URL navigation, with IPC fallback.
+- Added a WebView2 IPC fallback bridge for browser commands.
+- Reworked settings navigation with delegated click handling, explicit active-state updates, and a reset scroll position.
+- Improved settings-panel flex sizing and scrolling.
+
 ## 0.8.3 — browser chrome, session and navigation fixes
 
 - Moved the injected browser toolbar to a fixed top overlay so host-page flex/grid/sticky styles (notably YouTube) no longer control its position.

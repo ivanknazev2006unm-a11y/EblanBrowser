@@ -1,4 +1,4 @@
-# Локальный AI API в EblanBrowser 0.8.2
+# Локальный AI API в EblanBrowser 0.8.4
 
 Открой `Настройки → Нейросеть`. Укажи базовый OpenAI-compatible endpoint, например `http://localhost:13372/v1` или `http://localhost:1235/v1`. Быстрые кнопки выбора порта удалены: адрес вводится в одном поле.
 
