@@ -77,8 +77,9 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
         .overlay{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,7,15,.68);backdrop-filter:blur(7px);pointer-events:auto}.overlay.open{display:flex}.panel{width:min(940px,100%);height:min(720px,calc(100vh - 40px));display:flex;overflow:hidden;border:1px solid var(--line);border-radius:20px;color:var(--fg);background:var(--bar-bg);box-shadow:0 28px 90px rgba(0,0,0,.56)}.settings-nav{width:218px;flex:0 0 218px;display:flex;flex-direction:column;padding:20px 12px;background:var(--sub-bg);border-right:1px solid var(--line)}.settings-brand{display:flex;align-items:center;gap:10px;margin:0 7px 24px;font-weight:800;font-size:15px}.settings-brand .logo{width:33px;height:33px}.nav-caption{padding:0 10px 8px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}.nav-item{height:39px;display:flex;align-items:center;gap:10px;padding:0 11px;margin:2px 0;border:0;border-radius:9px;background:transparent;text-align:left;font-size:13px;color:var(--muted)}.nav-item.active{color:var(--fg);background:var(--active);box-shadow:inset 3px 0 var(--accent)}.nav-item span:first-child{width:20px;text-align:center;font-size:16px}.settings-content{min-width:0;flex:1;display:flex;flex-direction:column}.settings-head{height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:space-between;padding:0 25px;border-bottom:1px solid var(--line)}.settings-head h2{margin:0;font-size:19px;font-weight:750}.settings-scroll{flex:1;overflow:auto;padding:21px 26px}.settings-page{display:none;max-width:650px}.settings-page.active{display:block}.page-intro{margin:0 0 19px;color:var(--muted);font-size:12px;line-height:1.5}.setting{display:grid;grid-template-columns:1fr minmax(150px,220px);align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}.setting strong{display:block;font-size:13px}.setting small{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.45}.setting select,.setting input[type=color],.setting input[type=text],.setting input[type=file],.setting textarea{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;color:var(--fg);background:var(--field);padding:0 10px;font:12px "Segoe UI",sans-serif}.setting textarea{min-height:84px;height:auto;resize:vertical;padding:9px 10px;line-height:1.45;font:12px "Segoe UI",sans-serif}.setting input[type=color]{padding:4px}.setting input[type=checkbox]{width:18px;height:18px;justify-self:end;accent-color:var(--accent)}.setting button,.settings-actions button,.download-actions button,.download-row button{height:34px;width:auto;flex:0 0 auto;padding:0 12px;font:12px "Segoe UI",sans-serif}.settings-actions{height:61px;flex:0 0 61px;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 24px;border-top:1px solid var(--line)}.settings-actions .save{color:#101629;border:0;background:linear-gradient(135deg,var(--accent2),var(--accent));font-weight:800}.settings-status{min-height:16px;margin:0 25px 7px;color:var(--accent2);font-size:11px}
         .downloads-panel{position:fixed;z-index:2147483647;right:14px;top:104px;width:min(470px,calc(100vw - 28px));max-height:calc(100vh - 125px);display:none;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--bar-bg);box-shadow:0 22px 70px rgba(0,0,0,.5);pointer-events:auto}.downloads-panel.open{display:flex}.downloads-head{height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line)}.downloads-head strong{font-size:15px}.downloads-actions{display:flex;gap:7px}.downloads-actions button{width:auto;height:30px;padding:0 9px;font-size:11px}.downloads-list{overflow:auto;padding:8px}.download-empty{padding:25px 14px;text-align:center;color:var(--muted);font-size:12px}.download-row{padding:12px;margin:6px 0;border:1px solid var(--line);border-radius:12px;background:var(--sub-bg)}.download-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.download-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:700}.download-state{flex:0 0 auto;color:var(--muted);font-size:10px}.download-meta{margin-top:5px;color:var(--muted);font-size:10px}.progress-track{height:5px;margin-top:10px;border-radius:99px;background:var(--field);overflow:hidden}.progress-fill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2))}.progress-fill.indeterminate{width:34%;animation:download-move 1.15s ease-in-out infinite alternate}@keyframes download-move{from{transform:translateX(0)}to{transform:translateX(195%)}}.download-actions{display:flex;gap:7px;margin-top:9px}.download-actions button{height:28px;font-size:10px}
         .companion{position:fixed;right:8px;bottom:8px;z-index:2147483646;display:flex;align-items:flex-end;gap:4px;pointer-events:none;filter:drop-shadow(0 8px 20px rgba(0,0,0,.34));transition:opacity .2s,transform .2s}.companion.hidden{display:none}.companion-avatar{position:relative;perspective:900px;transform-style:preserve-3d;pointer-events:auto;width:196px;height:196px;flex:0 0 196px;padding:0;border:0;background:transparent;overflow:visible;cursor:pointer}.companion-avatar:hover{transform:translateY(-3px) rotateY(-2deg)}.companion-fallback{display:block;width:196px;height:196px;background-image:url("__EBLAN_COMPANION_DATA__");background-size:200% 200%;background-position:0 0;animation:companion-idle 7s steps(1,end) infinite,avatar-float 6.8s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(0,0,0,.2));transform-origin:50% 88%;will-change:background-position,transform}@keyframes companion-idle{0%,21%{background-position:0 0}22%,45%{background-position:100% 0}46%,69%{background-position:0 100%}70%,100%{background-position:100% 100%}}@keyframes avatar-float{0%,100%{transform:translate3d(0,0,0) rotate(-1deg)}50%{transform:translate3d(0,-7px,0) rotate(1.2deg)}}.companion-label{pointer-events:none;position:absolute;right:199px;bottom:17px;padding:7px 10px;border:1px solid var(--line);border-radius:12px 12px 3px 12px;color:var(--fg);background:var(--bar-bg);font:11px "Segoe UI",sans-serif;white-space:nowrap}.companion-close{pointer-events:auto;position:absolute;right:4px;top:-3px;width:23px;height:23px;border-radius:8px;font-size:13px}.ai-panel{position:fixed;right:211px;bottom:12px;z-index:50;width:min(380px,calc(100vw - 220px));height:min(470px,calc(100vh - 40px));display:none;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:17px;color:var(--fg);background:var(--bar-bg);box-shadow:0 22px 65px rgba(0,0,0,.48);pointer-events:auto}.ai-panel.open{display:flex;animation:ai-panel-in .18s ease-out}@keyframes ai-panel-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}.ai-head{height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;border-bottom:1px solid var(--line)}.ai-head strong{font-size:13px}.ai-head small{display:block;margin-top:3px;color:var(--muted);font-size:10px}.ai-messages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}.ai-message{max-width:91%;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--sub-bg);font:12px/1.5 "Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}.ai-message.user{align-self:flex-end;background:var(--active);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}.ai-message.assistant{align-self:flex-start}.ai-message.assistant::selection{background:color-mix(in srgb,var(--accent) 45%,transparent)}.ai-compose{flex:0 0 auto;padding:10px;border-top:1px solid var(--line);display:flex;gap:7px;align-items:flex-end}.ai-compose textarea{flex:1;min-width:0;min-height:40px;max-height:100px;resize:vertical;padding:9px;border:1px solid var(--line);border-radius:10px;color:var(--fg);background:var(--field);font:12px/1.4 "Segoe UI",sans-serif}.ai-compose button{width:38px;height:38px;flex:0 0 38px;color:#101629;border:0;background:linear-gradient(135deg,var(--accent2),var(--accent));font-weight:800}.ai-compose button:disabled{opacity:.45;cursor:default}.ai-status{padding:0 12px 8px;color:var(--muted);font-size:10px}.ai-empty{color:var(--muted);font-size:11px;line-height:1.55;padding:6px 2px}
-        @media(max-width:760px){.bar{gap:4px;padding:6px}.bar-btn{width:29px;flex-basis:29px}.address-wrap{flex:1 1 240px;width:auto;max-width:none;min-width:110px;padding:0 5px 0 7px}.tab{min-width:78px;flex-basis:120px}.settings-nav{width:160px;flex-basis:160px}.settings-scroll{padding:15px}.setting{grid-template-columns:1fr 130px}.companion-avatar{width:132px;height:132px;flex-basis:132px}.companion-fallback{width:132px;height:132px}.companion-label{right:135px}.ai-panel{right:144px;width:min(340px,calc(100vw - 155px))}}
-        @media(max-width:520px){.address-wrap{flex:1 1 150px;width:auto;max-width:none;min-width:90px}.settings-nav{width:54px;flex-basis:54px;padding:12px 6px}.settings-brand span,.nav-caption,.nav-item span:last-child{display:none}.nav-item{justify-content:center;padding:0}.nav-item span:first-child{width:auto}.settings-head{padding:0 14px}.settings-head h2{font-size:15px}.settings-scroll{padding:12px}.setting{grid-template-columns:1fr;gap:8px}.setting input[type=checkbox]{justify-self:start}.settings-actions{padding:0 10px}.companion-avatar{width:102px;height:102px;flex-basis:102px}.companion-fallback{width:102px;height:102px}.companion-label{display:none}.ai-panel{right:110px;width:min(320px,calc(100vw - 120px))}}
+        .ai-settings-page{max-width:760px;width:100%}.ai-settings-hero{display:flex;align-items:center;gap:13px;margin:0 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 12%,var(--sub-bg)),var(--sub-bg))}.ai-hero-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;color:#111629;background:linear-gradient(135deg,var(--accent2),var(--accent));font-size:22px;font-weight:900}.ai-settings-hero h3{margin:0;color:var(--fg);font-size:15px}.ai-settings-hero p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.45}.ai-settings-card{margin:0 0 13px;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--sub-bg) 78%,transparent)}.ai-field{display:flex;min-width:0;flex-direction:column;gap:6px}.ai-field label{font-size:12px;font-weight:750;color:var(--fg)}.ai-field input,.ai-field select,.ai-field textarea{width:100%;min-width:0;min-height:38px;border:1px solid var(--line);border-radius:9px;color:var(--fg);background:var(--field);padding:8px 10px;font:12px "Segoe UI",sans-serif;outline:0}.ai-field textarea{min-height:76px;resize:vertical;line-height:1.45}.ai-field input:focus,.ai-field select:focus,.ai-field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}.ai-field small,.ai-check-row small{display:block;color:var(--muted);font-size:10px;line-height:1.45}.ai-field-wide{margin-bottom:13px}.ai-fields-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:13px}.optional{font-size:10px;font-weight:500;color:var(--muted)}.ai-test-row{display:flex;align-items:center;gap:13px;padding-top:12px;border-top:1px solid var(--line)}.ai-test-button{height:36px;min-width:175px;padding:0 14px;color:#101629;border:0;background:linear-gradient(135deg,var(--accent2),var(--accent));font-size:12px;font-weight:800}.ai-test-button:disabled{opacity:.7;cursor:wait}.ai-connection-state{display:flex;align-items:flex-start;gap:8px;min-width:0;color:var(--muted);font-size:11px;line-height:1.45}.ai-connection-state[data-state=ok]{color:#79d9af}.ai-connection-state[data-state=error]{color:#f29a9a}.ai-state-dot{width:8px;height:8px;flex:0 0 8px;margin-top:3px;border-radius:50%;background:#8792a8}.ai-connection-state[data-state=ok] .ai-state-dot{background:#45c78a}.ai-connection-state[data-state=error] .ai-state-dot{background:#e16f77}.ai-connection-state[data-state=checking] .ai-state-dot{background:var(--accent2);animation:ai-dot-pulse .9s infinite alternate}@keyframes ai-dot-pulse{to{opacity:.35;transform:scale(.75)}}.ai-card-title{display:flex;flex-direction:column;gap:4px;margin-bottom:13px}.ai-card-title strong{font-size:13px}.ai-card-title span{font-size:10px;color:var(--muted)}.ai-check-row{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.ai-check-row input{width:17px;height:17px;flex:0 0 17px;margin:1px 0 0;accent-color:var(--accent)}.ai-check-row strong{display:block;margin-bottom:3px;font-size:11px}.ai-footer-note{margin:8px 2px;color:var(--muted);font-size:10px;line-height:1.5}.ai-settings-page .ai-settings-card .ai-field:last-child{margin-bottom:0}
+        @media(max-width:760px){.bar{gap:4px;padding:6px}.bar-btn{width:29px;flex-basis:29px}.address-wrap{flex:1 1 240px;width:auto;max-width:none;min-width:110px;padding:0 5px 0 7px}.tab{min-width:78px;flex-basis:120px}.settings-nav{width:160px;flex-basis:160px}.settings-scroll{padding:15px}.setting{grid-template-columns:1fr 130px}.ai-fields-grid{gap:9px}.ai-settings-card{padding:12px}.ai-test-row{align-items:flex-start;flex-direction:column}.companion-avatar{width:132px;height:132px;flex-basis:132px}.companion-fallback{width:132px;height:132px}.companion-label{right:135px}.ai-panel{right:144px;width:min(340px,calc(100vw - 155px))}}
+        @media(max-width:520px){.address-wrap{flex:1 1 150px;width:auto;max-width:none;min-width:90px}.settings-nav{width:54px;flex-basis:54px;padding:12px 6px}.settings-brand span,.nav-caption,.nav-item span:last-child{display:none}.nav-item{justify-content:center;padding:0}.nav-item span:first-child{width:auto}.settings-head{padding:0 14px}.settings-head h2{font-size:15px}.settings-scroll{padding:12px}.setting{grid-template-columns:1fr;gap:8px}.setting input[type=checkbox]{justify-self:start}.ai-fields-grid{grid-template-columns:1fr}.ai-test-button{width:100%}.settings-actions{padding:0 10px}.companion-avatar{width:102px;height:102px;flex-basis:102px}.companion-fallback{width:102px;height:102px}.companion-label{display:none}.ai-panel{right:110px;width:min(320px,calc(100vw - 120px))}}
       </style>
       <div class="chrome">
         <div class="tabsbar" id="tabsbar"><div class="tabs-list" id="tabs-list"></div></div>
@@ -165,22 +166,36 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
                 <div class="setting"><span><strong>Журнал sing-box</strong><small>Если соединение не запускается, журнал находится в %APPDATA%\EblanBrowser\vpn\sing-box.log.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">Локально</span></div>
                 <p class="page-intro">VPN-клиент включён в сборку. Нужен профиль sing-box JSON от твоего VPN-провайдера или собственного сервера. VPN действует только на вкладки EblanBrowser, не меняет системный прокси Windows и не предоставляет сервер или подписку. Не импортируй неизвестные конфигурации.</p>
               </section>
-              <section class="settings-page" data-section="ai">
-                <p class="page-intro">Подключи локальную нейросеть через OpenAI-compatible API. По адресу из твоего сообщения используется http://localhost:13372/v1; если сервер запущен на порту 1235, выбери кнопку 1235. Мира отправляет запросы из Rust-бэкенда браузера, поэтому CORS в локальном API обычно не нужен. Для управления браузером модель должна поддерживать tools/function calling.</p>
-                <div class="setting"><span><strong>API endpoint</strong><small>Локальный API: http://localhost:13372/v1 (если твой сервер слушает порт 1235, выбери быстрый переключатель ниже). Для облачного сервиса укажи OpenAI-compatible адрес.</small></span><input id="setting-ai-endpoint" type="text" placeholder="http://localhost:13372/v1"></div>
-                <div class="setting"><span><strong>Модель</strong><small>Выбери идентификатор, который вернёт твой локальный API. Можно выбрать из найденных моделей.</small></span><input id="setting-ai-model" type="text" list="ai-model-options" placeholder="Имя модели из локального API"><datalist id="ai-model-options"></datalist></div>
-                <div class="setting"><span><strong>Быстрый выбор локального порта</strong><small>В твоём сообщении указаны два порта: 1235 и 13372. Выбери тот, на котором запущен API-сервер.</small></span><div style="display:flex;gap:7px"><button type="button" id="ai-port-1235">Порт 1235</button><button type="button" id="ai-port-13372">Порт 13372</button></div></div>
-                <div class="setting"><span><strong>Проверка локального API</strong><small id="ai-connection-status">Нажми «Проверить API», чтобы проверить сервер и получить список моделей.</small></span><button type="button" id="test-ai-connection">Проверить API</button></div>
-                <div class="setting"><span><strong>Имя помощницы</strong><small>Как она будет представляться в чате.</small></span><input id="setting-ai-name" type="text" maxlength="32" placeholder="Мира"></div>
-                <div class="setting"><span><strong>Стиль общения</strong><small>Настрой тон ответов помощницы.</small></span><select id="setting-ai-personality"><option value="friendly">Дружелюбный</option><option value="calm">Спокойный</option><option value="professional">Профессиональный</option><option value="playful">С лёгким юмором</option></select></div>
-                <div class="setting"><span><strong>Мои инструкции для помощницы</strong><small>Например: отвечай кратко, учитывай что я начинающий программист, объясняй новые термины. Сохраняется в профиле браузера.</small></span><textarea id="setting-ai-custom-instructions" rows="4" maxlength="3000" placeholder="Дополнительные пожелания к ответам…"></textarea></div>
-                <div class="setting"><span><strong>Контекст текущей страницы</strong><small>Разрешить Мире читать заголовок, адрес и текст текущей страницы. Содержимое сайта считается недоверенными данными. Выключено по умолчанию.</small></span><input id="setting-ai-page-context" type="checkbox"></div>
-                <div class="setting"><span><strong>API key</strong><small id="ai-key-note">Необязательно для локальной Ollama. Ключ хранится в локальном settings.json профиля EblanBrowser и не передаётся веб-страницам.</small></span><input id="setting-ai-key" type="password" autocomplete="new-password" placeholder="Вставь API key"></div>
-                <div class="setting"><span><strong>Удалить сохранённый ключ</strong><small>Удаляет ключ из локальных настроек браузера.</small></span><input id="setting-ai-clear" type="checkbox"></div>
-                <p class="page-intro">Для локальной работы установи Ollama и выполни <code>ollama run qwen3:8b</code>. Для режима агента модель должна поддерживать OpenAI-compatible tools/function calling. Например, можно использовать Ollama с моделью, поддерживающей инструменты, либо облачную модель через OpenRouter. Мира может управлять только функциями EblanBrowser; опасные действия дополнительно подтверждаются системным окном Windows. EblanBrowser не содержит веса нейросети и не гарантирует качество на уровне Алисы без сильной модели.</p>
+              <section class="settings-page ai-settings-page" data-section="ai">
+                <div class="ai-settings-hero">
+                  <div class="ai-hero-icon">✦</div>
+                  <div><h3>Мира · подключение модели</h3><p>Укажи адрес OpenAI-compatible API. Проверка выполняется в отдельном потоке и автоматически завершается по тайм-ауту.</p></div>
+                </div>
+                <div class="ai-settings-card">
+                  <div class="ai-field ai-field-wide"><label for="setting-ai-endpoint">API endpoint</label><input id="setting-ai-endpoint" type="text" spellcheck="false" placeholder="http://localhost:13372/v1"><small>Пример: http://localhost:13372/v1 или http://localhost:1235/v1. Указывай адрес сервера, не /models и не /chat/completions.</small></div>
+                  <div class="ai-fields-grid">
+                    <div class="ai-field"><label for="setting-ai-model">Модель</label><input id="setting-ai-model" type="text" list="ai-model-options" placeholder="Например, qwen3:8b"><datalist id="ai-model-options"></datalist><small>Можно выбрать автоматически найденную или ввести ID вручную.</small></div>
+                    <div class="ai-field"><label for="setting-ai-key">API key <span class="optional">необязательно</span></label><input id="setting-ai-key" type="password" autocomplete="new-password" placeholder="Ключ локального или облачного API"><small id="ai-key-note">Для локального API обычно не нужен. Ключ хранится только в локальном профиле браузера.</small></div>
+                  </div>
+                  <div class="ai-test-row">
+                    <button type="button" id="test-ai-connection" class="ai-test-button">Проверить подключение</button>
+                    <div class="ai-connection-state" id="ai-connection-status" role="status" aria-live="polite" data-state="idle"><span class="ai-state-dot"></span><span>Проверка ещё не запускалась.</span></div>
+                  </div>
+                </div>
+                <div class="ai-settings-card">
+                  <div class="ai-card-title"><strong>Персонализация Миры</strong><span>Внешность и имя не меняются при смене модели.</span></div>
+                  <div class="ai-fields-grid">
+                    <div class="ai-field"><label for="setting-ai-name">Имя помощницы</label><input id="setting-ai-name" type="text" maxlength="32" placeholder="Мира"></div>
+                    <div class="ai-field"><label for="setting-ai-personality">Стиль общения</label><select id="setting-ai-personality"><option value="friendly">Дружелюбный</option><option value="calm">Спокойный</option><option value="professional">Профессиональный</option><option value="playful">С лёгким юмором</option></select></div>
+                  </div>
+                  <div class="ai-field ai-field-wide"><label for="setting-ai-custom-instructions">Личные инструкции</label><textarea id="setting-ai-custom-instructions" rows="3" maxlength="3000" placeholder="Например: отвечай по-русски, объясняй сложные вещи простыми словами, сначала предлагай безопасный вариант."></textarea><small>Эти пожелания будут добавлены к системным инструкциям помощницы.</small></div>
+                  <label class="ai-check-row"><input id="setting-ai-page-context" type="checkbox"><span><strong>Разрешить читать текущую страницу</strong><small>Мира сможет использовать заголовок, адрес и видимый текст активной вкладки. Содержимое сайтов считается недоверенными данными.</small></span></label>
+                  <label class="ai-check-row"><input id="setting-ai-clear" type="checkbox"><span><strong>Удалить сохранённый API key</strong><small>Ключ будет удалён из локальных настроек после сохранения.</small></span></label>
+                </div>
+                <p class="ai-footer-note">Для управления браузером модель должна поддерживать OpenAI-compatible tool/function calling. Запрос проверки имеет лимит 6 секунд; если сервер не ответит, интерфейс покажет ошибку и кнопку можно будет нажать снова. Для локального API CORS не требуется: запрос отправляет Rust-бэкенд браузера.</p>
               </section>
               <section class="settings-page" data-section="about">
-                <p class="page-intro">EblanBrowser 0.8.1</p>
+                <p class="page-intro">EblanBrowser 0.8.2</p>
                 <div class="setting"><span><strong>Движок страниц</strong><small>Системный WebView2 на Windows (Microsoft Edge Chromium). Версия зависит от установленного WebView2 Runtime.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">WebView2</span></div>
                 <div class="setting"><span><strong>Управление вкладками</strong><small>Каждая вкладка — отдельный WebView; профиль и cookies общие.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">До 30 вкладок</span></div>
                 <div class="setting"><span><strong>Горячие клавиши</strong><small>Ctrl+T — новая · Ctrl+W — закрыть · Ctrl+Tab — следующая · Ctrl+L — адрес · Ctrl+J — загрузки · Alt+, — настройки.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">Справка</span></div>
@@ -269,12 +284,16 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
     const updateVpnDisplay=()=>{const active=!!browserData.vpn_active;$('vpn-button').textContent=active?'●':'◈';$('vpn-button').classList.toggle('vpn-active',active);$('vpn-button').title=active?'VPN подключён — отключить':'Встроенный VPN';if($('vpn-status'))$('vpn-status').textContent=browserData.vpn_status||'VPN отключён';if($('vpn-toggle-settings'))$('vpn-toggle-settings').textContent=active?'Отключить VPN':'Подключить VPN';if($('vpn-toggle-settings'))$('vpn-toggle-settings').disabled=!browserData.vpn_configured&&!active;};
     window.__eblanSetVpnStatus=message=>{browserData.vpn_status=String(message||'');updateVpnDisplay();};
     const aiHistory=[];
+    let aiCheckSequence=0;
+    let activeAiCheckId=0;
+    let aiCheckTimer=null;
     const showAiEmpty=()=>{const node=document.createElement('div');node.className='ai-empty';node.textContent='Привет! Я Мира — твоя помощница и агент браузера. Могу искать, открывать и переключать вкладки, закреплять сайты и смотреть загрузки. Подключи модель с поддержкой function calling в Настройках → Нейросеть.';$('ai-messages').append(node);};
     const addAiMessage=(role,text)=>{const node=document.createElement('div');node.className='ai-message '+(role==='user'?'user':'assistant');node.textContent=text;$('ai-messages').append(node);$('ai-messages').scrollTop=$('ai-messages').scrollHeight;};
     window.__eblanSetAiHistory=items=>{aiHistory.splice(0,aiHistory.length);$('ai-messages').replaceChildren();(Array.isArray(items)?items:[]).slice(-40).forEach(item=>{if(item&&['user','assistant'].includes(item.role)&&typeof item.content==='string'){aiHistory.push({role:item.role,content:item.content});addAiMessage(item.role,item.content);}});if(!aiHistory.length)showAiEmpty();};
     window.__eblanAiHistoryCleared=()=>{aiHistory.splice(0,aiHistory.length);$('ai-messages').replaceChildren();showAiEmpty();$('ai-status').textContent='История очищена.';};
     window.__eblanAiReply=reply=>{const text=String(reply||'Не удалось получить ответ.');aiHistory.push({role:'assistant',content:text});addAiMessage('assistant',text);$('ai-status').textContent='Готова помочь.';$('ai-send').disabled=false;};
-    window.__eblanAiConnectionResult=(message,models)=>{const status=$('ai-connection-status');if(status)status.textContent=String(message||'Проверка завершена.');const list=$('ai-model-options');if(list){list.replaceChildren();(Array.isArray(models)?models:[]).forEach(model=>{const option=document.createElement('option');option.value=String(model);list.append(option);});}if(Array.isArray(models)&&models.length){const current=$('setting-ai-model').value.trim();if(!current||!models.includes(current))$('setting-ai-model').value=models[0];}};
+    const finishAiConnectionCheck=(requestId,message,models=[])=>{if(Number(requestId)!==activeAiCheckId)return;if(aiCheckTimer){clearTimeout(aiCheckTimer);aiCheckTimer=null;}const button=$('test-ai-connection');if(button){button.disabled=false;button.textContent='Проверить подключение';}const status=$('ai-connection-status');if(status){status.dataset.state=/успеш|доступен|подключен|найдено моделей/i.test(String(message))?'ok':'error';status.innerHTML='<span class=\"ai-state-dot\"></span><span></span>';status.lastElementChild.textContent=String(message||'Проверка завершена.');}const list=$('ai-model-options');if(list){list.replaceChildren();(Array.isArray(models)?models:[]).forEach(model=>{const option=document.createElement('option');option.value=String(model);list.append(option);});}if(Array.isArray(models)&&models.length){const input=$('setting-ai-model');const current=input.value.trim();if(!current||!models.includes(current))input.value=models[0];}};
+    window.__eblanAiConnectionResult=(requestId,message,models)=>finishAiConnectionCheck(requestId,message,models);
     const initCompanionSprite=()=>{
       const sprite=$('companion-fallback');
       if(sprite){sprite.style.display='block';sprite.setAttribute('aria-label','Живая помощница EblanBrowser');}
@@ -367,7 +386,7 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
     const openFind = () => {$('menu-panel').classList.remove('open');hideDownloads();$('find-panel').classList.add('open');$('find-query').focus();$('find-query').select();};
     const findInPage = backwards => {const q=$('find-query').value;if(!q){$('find-status').textContent='';return;}const found=window.find(q,false,!!backwards,true,false,false);$('find-status').textContent=found?'Найдено':'Нет совпадений';};
     const setSettingsPage = name => {shadow.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===name));shadow.querySelectorAll('.settings-page').forEach(p=>p.classList.toggle('active',p.dataset.section===name));const titles={general:'Основные',appearance:'Внешний вид',downloads:'Загрузки',privacy:'Конфиденциальность',vpn:'VPN и Happ',ai:'Нейросеть',about:'О программе'};$('settings-title').textContent=titles[name]||'Настройки';};
-    const openSettings = (page='general') => {const s=browserData.settings;$('setting-theme').value=s.theme||'midnight';$('setting-accent').value=s.accent_color||'#a78bfa';$('setting-search').value=s.search_engine||'yandex';$('setting-zoom').value=String(s.zoom_level||1);$('setting-compact').checked=!!s.compact_tabs;$('setting-pins').checked=s.show_pinned_bar!==false;$('setting-companion').checked=s.show_companion!==false;$('setting-newtab').value=s.new_tab||'home';$('setting-home-background').value=s.home_background||'aurora';$('setting-home-background-file').value='';$('home-background-status').textContent=(s.home_background_image||'').startsWith('local:')?'Свой фон уже сохранён в профиле.':'Пользовательский фон не выбран.';$('setting-ai-endpoint').value=s.ai_endpoint||'http://localhost:13372/v1';$('setting-ai-model').value=s.ai_model||'qwen3:8b';$('setting-ai-name').value=s.ai_assistant_name||'Мира';$('setting-ai-personality').value=s.ai_personality||'friendly';$('setting-ai-custom-instructions').value=s.ai_custom_instructions||'';$('setting-ai-page-context').checked=!!s.ai_page_context;$('setting-ai-key').value='';$('setting-ai-clear').checked=false;$('ai-key-note').textContent=s.ai_key_configured?'API key уже сохранён. Оставь поле пустым, чтобы не менять его.':'Необязательно для локальной Ollama. Ключ хранится в локальном settings.json профиля браузера без шифрования; не используй на общем компьютере.';$('downloads-location').textContent=browserData.downloads_dir||'Папка «Загрузки» пользователя Windows';updateVpnDisplay();setStatus('');setSettingsPage(page);$('menu-panel').classList.remove('open');hideDownloads();$('find-panel').classList.remove('open');$('settings-overlay').classList.add('open');};
+    const openSettings = (page='general') => {if(aiCheckTimer){clearTimeout(aiCheckTimer);aiCheckTimer=null;}activeAiCheckId=++aiCheckSequence;const s=browserData.settings;$('setting-theme').value=s.theme||'midnight';$('setting-accent').value=s.accent_color||'#a78bfa';$('setting-search').value=s.search_engine||'yandex';$('setting-zoom').value=String(s.zoom_level||1);$('setting-compact').checked=!!s.compact_tabs;$('setting-pins').checked=s.show_pinned_bar!==false;$('setting-companion').checked=s.show_companion!==false;$('setting-newtab').value=s.new_tab||'home';$('setting-home-background').value=s.home_background||'aurora';$('setting-home-background-file').value='';$('home-background-status').textContent=(s.home_background_image||'').startsWith('local:')?'Свой фон уже сохранён в профиле.':'Пользовательский фон не выбран.';$('setting-ai-endpoint').value=s.ai_endpoint||'http://localhost:13372/v1';$('setting-ai-model').value=s.ai_model||'qwen3:8b';$('ai-connection-status').dataset.state='idle';$('ai-connection-status').innerHTML='<span class=\"ai-state-dot\"></span><span>Подключение ещё не проверялось.</span>';$('test-ai-connection').disabled=false;$('test-ai-connection').textContent='Проверить подключение';$('setting-ai-name').value=s.ai_assistant_name||'Мира';$('setting-ai-personality').value=s.ai_personality||'friendly';$('setting-ai-custom-instructions').value=s.ai_custom_instructions||'';$('setting-ai-page-context').checked=!!s.ai_page_context;$('setting-ai-key').value='';$('setting-ai-clear').checked=false;$('ai-key-note').textContent=s.ai_key_configured?'API key уже сохранён. Оставь поле пустым, чтобы не менять его.':'Необязательно для локальной Ollama. Ключ хранится в локальном settings.json профиля браузера без шифрования; не используй на общем компьютере.';$('downloads-location').textContent=browserData.downloads_dir||'Папка «Загрузки» пользователя Windows';updateVpnDisplay();setStatus('');setSettingsPage(page);$('menu-panel').classList.remove('open');hideDownloads();$('find-panel').classList.remove('open');$('settings-overlay').classList.add('open');};
     const closeSettings=()=>{$('settings-overlay').classList.remove('open');};
     const navigate = () => {
       const raw=address.value.trim();
@@ -393,11 +412,9 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
     $('close-settings').addEventListener('click',closeSettings);$('cancel-settings').addEventListener('click',closeSettings);$('find-close').addEventListener('click',()=>{$('find-panel').classList.remove('open');});$('find-next').addEventListener('click',()=>findInPage(false));$('find-prev').addEventListener('click',()=>findInPage(true));$('find-query').addEventListener('input',()=>findInPage(false));$('find-query').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findInPage(e.shiftKey);}else if(e.key==='Escape')$('find-panel').classList.remove('open');});$('settings-overlay').addEventListener('click',e=>{if(e.target===$('settings-overlay'))closeSettings();});
     shadow.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>setSettingsPage(button.dataset.page)));
     $('save-settings').addEventListener('click',()=>{const settings={theme:$('setting-theme').value,accent_color:$('setting-accent').value,search_engine:$('setting-search').value,zoom_level:parseFloat($('setting-zoom').value)||1,compact_tabs:$('setting-compact').checked,show_pinned_bar:$('setting-pins').checked,show_companion:$('setting-companion').checked,new_tab:$('setting-newtab').value,home_background:$('setting-home-background').value,home_background_image:browserData.settings.home_background_image||'',ai_endpoint:$('setting-ai-endpoint').value.trim(),ai_model:$('setting-ai-model').value.trim(),ai_assistant_name:$('setting-ai-name').value.trim(),ai_personality:$('setting-ai-personality').value,ai_custom_instructions:$('setting-ai-custom-instructions').value,ai_page_context:$('setting-ai-page-context').checked};const key=$('setting-ai-key').value.trim();if(key)settings.ai_api_key=key;const clearAiKey=$('setting-ai-clear').checked;post({type:'save_settings',settings,clear_ai_key:clearAiKey});post({type:'set_zoom',zoom:settings.zoom_level});const publicSettings={...settings};delete publicSettings.ai_api_key;browserData.settings={...browserData.settings,...publicSettings,ai_key_configured:clearAiKey?false:(!!key||browserData.settings.ai_key_configured)};applySettings(browserData.settings);$('setting-ai-key').value='';$('setting-ai-clear').checked=false;setStatus('Настройки сохранены.');});
-    $('ai-port-1235').addEventListener('click',()=>{$('setting-ai-endpoint').value='http://localhost:1235/v1';$('ai-connection-status').textContent='Выбран порт 1235. Нажми «Проверить API».';});
-    $('ai-port-13372').addEventListener('click',()=>{$('setting-ai-endpoint').value='http://localhost:13372/v1';$('ai-connection-status').textContent='Выбран порт 13372. Нажми «Проверить API».';});
-    $('test-ai-connection').addEventListener('click',()=>{const endpoint=$('setting-ai-endpoint').value.trim();const key=$('setting-ai-key').value.trim();$('ai-connection-status').textContent='Проверяю API и запрашиваю список моделей…';if(!post({type:'test_ai_connection',endpoint,api_key:key}))$('ai-connection-status').textContent='Не удалось связаться с Rust-частью браузера.';});
+    $('test-ai-connection').addEventListener('click',()=>{const button=$('test-ai-connection');if(button.disabled)return;const requestId=Date.now()*1000+TAB_ID;activeAiCheckId=requestId;if(aiCheckTimer)clearTimeout(aiCheckTimer);const endpoint=$('setting-ai-endpoint').value.trim();const key=$('setting-ai-key').value.trim();const model=$('setting-ai-model').value.trim();button.disabled=true;button.textContent='Проверяю…';const status=$('ai-connection-status');status.dataset.state='checking';status.innerHTML='<span class=\"ai-state-dot\"></span><span>Проверяю адрес и доступность модели…</span>';aiCheckTimer=setTimeout(()=>{if(activeAiCheckId===requestId){finishAiConnectionCheck(requestId,'Ответ от API не получен за 8 секунд. Проверь, что сервер запущен, endpoint и порт указаны верно. Кнопка снова доступна.');activeAiCheckId=++aiCheckSequence;}},8000);if(!post({type:'test_ai_connection',endpoint,api_key:key,model,request_id:requestId}))finishAiConnectionCheck(requestId,'Не удалось передать запрос Rust-бэкенду. Перезапусти браузер.');});
 
-    $('reset-settings').addEventListener('click',()=>{$('setting-theme').value='midnight';$('setting-accent').value='#a78bfa';$('setting-search').value='yandex';$('setting-zoom').value='1';$('setting-compact').checked=false;$('setting-pins').checked=true;$('setting-companion').checked=true;$('setting-newtab').value='home';$('setting-home-background').value='aurora';$('setting-home-background-file').value='';$('home-background-status').textContent='Пользовательский фон не выбран.';$('setting-ai-endpoint').value='http://localhost:13372/v1';$('setting-ai-model').value='qwen3:8b';$('setting-ai-name').value='Мира';$('setting-ai-personality').value='friendly';$('setting-ai-custom-instructions').value='';$('setting-ai-page-context').checked=false;$('setting-ai-key').value='';$('setting-ai-clear').checked=false;setStatus('Настройки сброшены в форме. Нажми «Сохранить».');});
+    $('reset-settings').addEventListener('click',()=>{if(aiCheckTimer){clearTimeout(aiCheckTimer);aiCheckTimer=null;}activeAiCheckId=++aiCheckSequence;$('setting-theme').value='midnight';$('setting-accent').value='#a78bfa';$('setting-search').value='yandex';$('setting-zoom').value='1';$('setting-compact').checked=false;$('setting-pins').checked=true;$('setting-companion').checked=true;$('setting-newtab').value='home';$('setting-home-background').value='aurora';$('setting-home-background-file').value='';$('home-background-status').textContent='Пользовательский фон не выбран.';$('setting-ai-endpoint').value='http://localhost:13372/v1';$('setting-ai-model').value='qwen3:8b';$('ai-connection-status').dataset.state='idle';$('ai-connection-status').innerHTML='<span class=\"ai-state-dot\"></span><span>Проверка ещё не запускалась.</span>';$('test-ai-connection').disabled=false;$('test-ai-connection').textContent='Проверить подключение';$('setting-ai-name').value='Мира';$('setting-ai-personality').value='friendly';$('setting-ai-custom-instructions').value='';$('setting-ai-page-context').checked=false;$('setting-ai-key').value='';$('setting-ai-clear').checked=false;setStatus('Настройки сброшены в форме. Нажми «Сохранить».');});
     $('import-edge-bookmarks').addEventListener('click',()=>{if(confirm('Импортировать избранное и закладки из Microsoft Edge? Существующие закреплённые страницы останутся.')){ $('edge-import-status').textContent='Ищу профили Edge…';post({type:'import_edge_bookmarks'});}});
     $('default-browser').addEventListener('click',()=>{setStatus('Открываю системные настройки Windows…');post({type:'set_default_browser'});});$('clear-data').addEventListener('click',()=>{if(confirm('Удалить cookies и кэш сайтов?')){setStatus('Очищаю данные сайтов…');post({type:'clear_browsing_data'});}});
     $('setting-home-background-file').addEventListener('change',()=>{const file=$('setting-home-background-file').files&&$('setting-home-background-file').files[0];if(!file)return;if(!['image/png','image/jpeg'].includes(file.type)){setStatus('Выбери PNG или JPG.');return;}if(file.size>6*1024*1024){setStatus('Файл больше 6 МБ. Выбери изображение поменьше.');return;}const reader=new FileReader();reader.onload=()=>{if(typeof reader.result==='string'){post({type:'save_home_background_image',data_url:reader.result});$('home-background-status').textContent='Сохраняю изображение…';}};reader.onerror=()=>setStatus('Не удалось прочитать изображение.');reader.readAsDataURL(file);});$('clear-home-background-image').addEventListener('click',()=>{post({type:'clear_home_background_image'});});$('open-folder-settings').addEventListener('click',()=>post({type:'open_downloads_folder'}));$('show-downloads-settings').addEventListener('click',showDownloads);
@@ -491,7 +508,7 @@ enum IpcMessage {
     ImportVpnConfig { config_json: String },
     ToggleVpn,
     AiChat { messages: Vec<AiChatMessage>, #[serde(default)] page_context: String },
-    TestAiConnection { endpoint: String, #[serde(default)] api_key: String },
+    TestAiConnection { endpoint: String, #[serde(default)] api_key: String, #[serde(default)] model: String, #[serde(default)] request_id: u64 },
     LoadAiHistory,
     ClearAiHistory,
     ImportEdgeBookmarks,
@@ -547,7 +564,7 @@ enum UserEvent {
     Print(u64),
     SetZoom(f64),
     AiResponse { id: u64, reply: String },
-    AiConnectionTested { id: u64, message: String, models: Vec<String> },
+    AiConnectionTested { id: u64, request_id: u64, message: String, models: Vec<String> },
     AiHistoryLoaded { id: u64, messages: Vec<AiChatMessage> },
     AiHistoryCleared { id: u64 },
     AgentToolRequest { tab_id: u64, name: String, arguments: serde_json::Value, reply: std::sync::mpsc::Sender<Result<serde_json::Value, String>> },
@@ -965,30 +982,94 @@ fn ai_models_url(endpoint: &str) -> Result<String, String> {
     Ok(parsed.to_string())
 }
 
-fn test_ai_connection(endpoint: &str, api_key: &str) -> (String, Vec<String>) {
+fn ai_chat_completions_url(endpoint: &str) -> Result<String, String> {
+    let raw = endpoint.trim().trim_end_matches('/');
+    let mut parsed = Url::parse(raw).map_err(|_| "Некорректный адрес API.".to_string())?;
+    if !matches!(parsed.scheme(), "http" | "https") {
+        return Err("API endpoint должен начинаться с http:// или https://".into());
+    }
+    let mut path = parsed.path().trim_end_matches('/').to_string();
+    if let Some(stripped) = path.strip_suffix("/models") { path = stripped.to_string(); }
+    if let Some(stripped) = path.strip_suffix("/chat/completions") { path = stripped.to_string(); }
+    parsed.set_path(&format!("{}/chat/completions", path.trim_end_matches('/')));
+    parsed.set_query(None);
+    parsed.set_fragment(None);
+    Ok(parsed.to_string())
+}
+
+fn test_ai_connection(endpoint: &str, api_key: &str, model: &str) -> (String, Vec<String>) {
+    use serde_json::json;
     let models_url = match ai_models_url(endpoint) {
         Ok(url) => url,
         Err(error) => return (error, Vec::new()),
     };
-    let client = match reqwest::blocking::Client::builder()
-        .connect_timeout(Duration::from_secs(4))
-        .timeout(Duration::from_secs(10))
-        .build()
-    {
+    let parsed = match Url::parse(&models_url) {
+        Ok(url) => url,
+        Err(error) => return (format!("Некорректный endpoint: {error}"), Vec::new()),
+    };
+    let host = parsed.host_str().unwrap_or_default().trim_start_matches('[').trim_end_matches(']');
+    let is_loopback = host.eq_ignore_ascii_case("localhost")
+        || host == "127.0.0.1"
+        || host == "::1"
+        || host.to_ascii_lowercase().ends_with(".localhost");
+
+    // Local endpoints must not be sent through HTTP_PROXY/HTTPS_PROXY from the environment.
+    let mut builder = reqwest::blocking::Client::builder()
+        .connect_timeout(Duration::from_secs(2))
+        .timeout(Duration::from_secs(6))
+        .redirect(reqwest::redirect::Policy::limited(3));
+    if is_loopback { builder = builder.no_proxy(); }
+    let client = match builder.build() {
         Ok(client) => client,
         Err(error) => return (format!("Не удалось создать HTTP-клиент: {error}"), Vec::new()),
     };
+
     let mut request = client.get(&models_url);
-    if !api_key.trim().is_empty() {
-        request = request.bearer_auth(api_key.trim());
-    }
+    if !api_key.trim().is_empty() { request = request.bearer_auth(api_key.trim()); }
     match request.send() {
         Ok(response) => {
             let status = response.status();
-            let body = response.text().unwrap_or_default();
+            let body = match response.text() {
+                Ok(body) => body,
+                Err(error) => return (format!("Сервер ответил, но чтение ответа не удалось: {error}"), Vec::new()),
+            };
             if !status.is_success() {
                 if status.as_u16() == 404 || status.as_u16() == 405 {
-                    return (format!("Сервер отвечает ({status}), но GET /models не поддерживается. Endpoint доступен; укажи ID модели вручную и попробуй отправить тестовое сообщение Мире."), Vec::new());
+                    let chosen_model = model.trim();
+                    if !chosen_model.is_empty() {
+                        let chat_url = match ai_chat_completions_url(endpoint) {
+                            Ok(url) => url,
+                            Err(error) => return (error, Vec::new()),
+                        };
+                        let payload = json!({
+                            "model": chosen_model,
+                            "messages": [{"role":"user","content":"Ответь одним словом: OK"}],
+                            "max_tokens": 4,
+                            "stream": false
+                        });
+                        let mut chat_request = client.post(&chat_url).json(&payload);
+                        if !api_key.trim().is_empty() { chat_request = chat_request.bearer_auth(api_key.trim()); }
+                        return match chat_request.send() {
+                            Ok(chat_response) if chat_response.status().is_success() => {
+                                let chat_status = chat_response.status();
+                                match chat_response.json::<serde_json::Value>() {
+                                    Ok(value) if value.get("choices").and_then(serde_json::Value::as_array).is_some() => (
+                                        format!("Подключение успешно: модель {chosen_model} отвечает. Сервер не предоставляет список через GET /models, поэтому ID модели оставлен вручную."),
+                                        Vec::new()
+                                    ),
+                                    Ok(_) => (format!("HTTP {chat_status}: endpoint доступен, но ответ chat/completions имеет неизвестный формат."), Vec::new()),
+                                    Err(error) => (format!("Endpoint доступен, но ответ модели не удалось прочитать: {error}"), Vec::new()),
+                                }
+                            }
+                            Ok(chat_response) => {
+                                let code = chat_response.status();
+                                let detail = chat_response.text().unwrap_or_default().chars().take(350).collect::<String>();
+                                (format!("GET /models вернул {status}; тест модели вернул HTTP {code}: {detail}"), Vec::new())
+                            }
+                            Err(error) => (format!("GET /models вернул {status}; проверка модели не удалась: {error}"), Vec::new()),
+                        };
+                    }
+                    return (format!("Сервер отвечает HTTP {status}, но GET /models не поддерживается. Укажи ID модели вручную и нажми проверку ещё раз."), Vec::new());
                 }
                 let short = body.chars().take(500).collect::<String>();
                 return (format!("Сервер ответил HTTP {status}: {short}"), Vec::new());
@@ -999,15 +1080,24 @@ fn test_ai_connection(endpoint: &str, api_key: &str) -> (String, Vec<String>) {
                         items.iter().filter_map(|item| item.get("id").and_then(serde_json::Value::as_str).map(str::to_string)).take(50).collect::<Vec<_>>()
                     }).unwrap_or_default();
                     if models.is_empty() {
-                        ("API доступен: /models вернул успешный ответ, но список моделей пуст. Введи model ID вручную.".into(), models)
+                        ("API доступен: /models вернул успешный ответ, но список моделей пуст. Введи ID модели вручную.".into(), models)
                     } else {
-                        (format!("Подключение успешно. Найдено моделей: {}. Выбери модель в поле выше и нажми «Сохранить».", models.len()), models)
+                        (format!("Подключение успешно. Найдено моделей: {}.", models.len()), models)
                     }
                 }
-                Err(_) => ("Сервер доступен, но /models вернул не OpenAI-compatible JSON. Проверь документацию локального API.".into(), Vec::new()),
+                Err(_) => ("Сервер доступен, но /models вернул не OpenAI-compatible JSON. Проверь формат API.".into(), Vec::new()),
             }
         }
-        Err(error) => (format!("Не удалось подключиться к {models_url}: {error}. Проверь, что локальный API запущен и порт указан верно."), Vec::new()),
+        Err(error) => {
+            let reason = if error.is_timeout() {
+                "истекло время ожидания (6 секунд)".to_string()
+            } else if error.is_connect() {
+                "соединение отклонено: сервер не запущен или порт недоступен".to_string()
+            } else {
+                error.to_string()
+            };
+            (format!("Не удалось подключиться к {models_url}: {reason}. Проверь endpoint и запущенный API-сервер."), Vec::new())
+        }
     }
 }
 
@@ -1208,14 +1298,16 @@ fn create_webview(
                     let _=ai_proxy.send_event(UserEvent::AiResponse{id:tab_id,reply});
                 });
             }
-            IpcMessage::TestAiConnection{endpoint,api_key} => {
+            IpcMessage::TestAiConnection{endpoint,api_key,model,request_id} => {
                 let settings=shared_for_ipc.settings.lock().map(|s|s.clone()).unwrap_or_default();
                 let endpoint=endpoint.trim().to_string();
                 let api_key=if api_key.trim().is_empty(){settings.ai_api_key.clone()}else{api_key};
+                let model=if model.trim().is_empty(){settings.ai_model.clone()}else{model};
                 let test_proxy=proxy_for_ipc.clone();
-                thread::spawn(move || {
-                    let (message,models)=test_ai_connection(&endpoint,&api_key);
-                    let _=test_proxy.send_event(UserEvent::AiConnectionTested{id:tab_id,message,models});
+                let _ = thread::Builder::new().name("eblan-api-check".into()).spawn(move || {
+                    let result=std::panic::catch_unwind(||test_ai_connection(&endpoint,&api_key,&model))
+                        .unwrap_or_else(|_|("Проверка API завершилась внутренней ошибкой. Попробуй ещё раз.".into(),Vec::new()));
+                    let _=test_proxy.send_event(UserEvent::AiConnectionTested{id:tab_id,request_id,message:result.0,models:result.1});
                 });
             }
             IpcMessage::LoadAiHistory => {
@@ -1804,7 +1896,10 @@ impl ApplicationHandler<UserEvent> for BrowserApp {
                 let js=format!("if(window.__eblanSetAiHistory)window.__eblanSetAiHistory({});",safe_json(&messages));
                 for tab in &self.tabs{let _=tab.webview.evaluate_script(&js);}
             },
-            UserEvent::AiConnectionTested{id,message,models}=>{if let Some(tab)=self.tabs.iter().find(|t|t.id==id){let js=format!("if(window.__eblanAiConnectionResult)window.__eblanAiConnectionResult({},{});",safe_json(&message),safe_json(&models));let _=tab.webview.evaluate_script(&js);}},
+            UserEvent::AiConnectionTested{id:_,request_id,message,models}=>{
+                let js=format!("if(window.__eblanAiConnectionResult)window.__eblanAiConnectionResult({}, {}, {});",request_id,safe_json(&message),safe_json(&models));
+                for tab in &self.tabs { let _=tab.webview.evaluate_script(&js); }
+            },
             UserEvent::AiHistoryLoaded{id,messages}=>{if let Some(tab)=self.tabs.iter().find(|t|t.id==id){let js=format!("if(window.__eblanSetAiHistory)window.__eblanSetAiHistory({});",safe_json(&messages));let _=tab.webview.evaluate_script(&js);}},
             UserEvent::AiHistoryCleared{id:_}=>{for tab in &self.tabs{let _=tab.webview.evaluate_script("if(window.__eblanAiHistoryCleared)window.__eblanAiHistoryCleared();");}},
             UserEvent::ImportEdgeBookmarks=>self.import_edge_bookmarks(),
@@ -1925,6 +2020,12 @@ mod tests {
         assert_eq!(output.len(), 2);
         assert_eq!(output[0].title, "Example");
         assert_eq!(output[1].url, "https://yandex.ru/");
+    }
+
+    #[test]
+    fn builds_chat_completions_url_from_base_endpoint() {
+        assert_eq!(super::ai_chat_completions_url("http://localhost:13372/v1").unwrap(), "http://localhost:13372/v1/chat/completions");
+        assert_eq!(super::ai_chat_completions_url("http://localhost:13372/v1/models").unwrap(), "http://localhost:13372/v1/chat/completions");
     }
 
     #[test]

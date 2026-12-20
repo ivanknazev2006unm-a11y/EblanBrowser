@@ -5,7 +5,7 @@ cd /d "%~dp0"
 title EblanBrowser - Windows build
 
 echo =====================================
-echo          EblanBrowser 0.8.1
+echo          EblanBrowser 0.8.2
 echo       Windows x64 build + VPN
 echo =====================================
 echo.
