@@ -40,22 +40,28 @@ body[data-background="graphite"]{background:radial-gradient(ellipse at 50% 0%,#3
 body[data-background="forest"]{background:radial-gradient(ellipse at 18% 18%,rgba(75,170,125,.28),transparent 38%),linear-gradient(145deg,#071b18,#153b2f 58%,#071612)}
 body[data-background="ocean"]{background:radial-gradient(ellipse at 85% 12%,rgba(69,166,224,.28),transparent 38%),linear-gradient(145deg,#071727,#123b58 58%,#07131f)}
 body[data-background="sunset"]{background:radial-gradient(ellipse at 75% 12%,rgba(248,140,130,.26),transparent 40%),linear-gradient(145deg,#1d1029,#562b50 58%,#151126)}
-main{min-height:calc(100vh - var(--eblan-toolbar-height,96px));display:flex;align-items:center;justify-content:center;padding:35px 22px 65px}.content{width:min(760px,100%);text-align:center;transform:translateY(-2vh)}.mark{width:76px;height:76px;margin:0 auto 20px;display:grid;place-items:center;border-radius:24px;color:#101629;font-size:43px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 12px 50px color-mix(in srgb,var(--accent) 32%,transparent)}h1{margin:0 0 8px;font-size:clamp(34px,5vw,48px);letter-spacing:-.9px}.subtitle{margin:0;color:var(--muted);font-size:15px}.search{display:flex;width:min(690px,100%);gap:10px;margin:32px auto 0;padding:8px;border:1px solid var(--line);border-radius:18px;background:var(--field);box-shadow:0 18px 55px rgba(0,0,0,.2)}.search input{flex:1;min-width:0;height:48px;padding:0 15px;border:0;outline:0;color:var(--text);background:transparent;font:16px "Segoe UI",Arial}.search input::placeholder{color:var(--muted)}.search button{border:0;border-radius:12px;padding:0 20px;color:#101629;background:linear-gradient(135deg,var(--accent2),var(--accent));font-weight:750;cursor:pointer}
+main{min-height:calc(100vh - var(--eblan-toolbar-height,96px));display:flex;align-items:center;justify-content:center;padding:35px 22px 65px}.content{width:min(760px,100%);text-align:center;transform:translateY(-2vh)}.mark{width:76px;height:76px;margin:0 auto 20px;display:grid;place-items:center;border-radius:24px;color:#101629;font-size:43px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 12px 50px color-mix(in srgb,var(--accent) 32%,transparent)}h1{margin:0 0 8px;font-size:clamp(34px,5vw,48px);letter-spacing:-.9px}.subtitle{margin:0;color:var(--muted);font-size:15px}.search{display:flex;width:min(690px,100%);gap:10px;margin:32px auto 0;padding:8px;border:1px solid var(--line);border-radius:18px;background:var(--field);box-shadow:0 18px 55px rgba(0,0,0,.2)}.search input{flex:1;min-width:0;height:48px;padding:0 15px;border:0;outline:0;color:var(--text);background:transparent;font:16px "Segoe UI",Arial}.search input::placeholder{color:var(--muted)}.search button{border:0;border-radius:12px;padding:0 20px;color:#101629;background:linear-gradient(135deg,var(--accent2),var(--accent));font-weight:750;cursor:pointer}.restore-session{display:none;align-items:center;gap:9px;margin:15px auto 0;padding:11px 16px;border:1px solid var(--line);border-radius:12px;color:var(--text);background:color-mix(in srgb,var(--field) 88%,transparent);font:13px "Segoe UI",Arial,sans-serif;cursor:pointer}.restore-session:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--field))}
 </style>
 </head>
 <body data-theme="midnight">
 <main><section class="content"><div class="mark">E</div><h1>EblanBrowser</h1>
 <form class="search" id="home-search"><input id="home-query" type="search" placeholder="Поиск в Яндексе или адрес сайта…" autocomplete="off" autofocus aria-label="Поиск или адрес"><button type="submit">Найти</button></form>
+<button class="restore-session" id="restore-session" type="button">↶ Восстановить прошлые вкладки</button>
 </section></main>
 <script>
-(()=>{const form=document.getElementById('home-search'),input=document.getElementById('home-query');let engine='yandex';form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;const looksLikeUrl=/^(https?:\/\/|localhost|127\.0\.0\.1|[\w.-]+\.[a-z]{2,})/i.test(q);const target=looksLikeUrl?(/^https?:\/\//i.test(q)?q:'https://'+q):({yandex:'https://yandex.ru/search/?text=',google:'https://www.google.com/search?q=',duckduckgo:'https://duckduckgo.com/?q='}[engine]||'https://yandex.ru/search/?text=')+encodeURIComponent(q);location.href=target;});window.__eblanHomeSetData=data=>{if(!data||!data.settings)return;const s=data.settings;engine=s.search_engine||'yandex';document.body.dataset.theme=s.theme||'midnight';document.body.dataset.background=s.home_background||'aurora';document.documentElement.style.setProperty('--accent',s.accent_color||'#a78bfa');const image=(s.home_background_image||'').trim();let source='';if(image==='local:png')source=new URL('home-background.png',location.href).href;else if(image==='local:jpg')source=new URL('home-background.jpg',location.href).href;else if(/^https:\/\//i.test(image))source=image;if(source){document.body.style.backgroundImage='linear-gradient(145deg,rgba(7,10,20,.62),rgba(7,10,20,.74)),url('+JSON.stringify(source)+')';document.body.style.backgroundSize='cover';document.body.style.backgroundPosition='center';document.body.style.backgroundAttachment='fixed';document.body.style.backgroundRepeat='no-repeat';}else{['background-image','background-size','background-position','background-attachment','background-repeat'].forEach(k=>document.body.style.removeProperty(k));}};})();
+(()=>{const form=document.getElementById('home-search'),input=document.getElementById('home-query'),restoreButton=document.getElementById('restore-session');let engine='yandex';if(restoreButton)restoreButton.addEventListener('click',()=>{if(typeof window.__eblanRestoreSession==='function')window.__eblanRestoreSession();});form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;const looksLikeUrl=/^(https?:\/\/|localhost|127\.0\.0\.1|[\w.-]+\.[a-z]{2,})/i.test(q);const target=looksLikeUrl?(/^https?:\/\//i.test(q)?q:'https://'+q):({yandex:'https://yandex.ru/search/?text=',google:'https://www.google.com/search?q=',duckduckgo:'https://duckduckgo.com/?q='}[engine]||'https://yandex.ru/search/?text=')+encodeURIComponent(q);location.href=target;});window.__eblanHomeSetData=data=>{if(!data||!data.settings)return;const s=data.settings;if(restoreButton)restoreButton.style.display=data.restore_available?'inline-flex':'none';engine=s.search_engine||'yandex';document.body.dataset.theme=s.theme||'midnight';document.body.dataset.background=s.home_background||'aurora';document.documentElement.style.setProperty('--accent',s.accent_color||'#a78bfa');const image=(s.home_background_image||'').trim();let source='';if(image==='local:png')source=new URL('home-background.png',location.href).href;else if(image==='local:jpg')source=new URL('home-background.jpg',location.href).href;else if(/^https:\/\//i.test(image))source=image;if(source){document.body.style.backgroundImage='linear-gradient(145deg,rgba(7,10,20,.62),rgba(7,10,20,.74)),url('+JSON.stringify(source)+')';document.body.style.backgroundSize='cover';document.body.style.backgroundPosition='center';document.body.style.backgroundAttachment='fixed';document.body.style.backgroundRepeat='no-repeat';}else{['background-image','background-size','background-position','background-attachment','background-repeat'].forEach(k=>document.body.style.removeProperty(k));}};})();
 </script>
 </body></html>"###;
 
 const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
 (() => {
-  if (window.top !== window || window.__eblanBrowserToolbarInstalled) return;
-  window.__eblanBrowserToolbarInstalled = true;
+  if (window.top !== window) return;
+  if (window.__eblanBrowserToolbarInstalled) {
+    if (!document.getElementById('__eblan_browser_chrome') && typeof window.__eblanBrowserToolbarInstall === 'function') {
+      window.__eblanBrowserToolbarInstall();
+    }
+    return;
+  }
   const TAB_ID = __EBLAN_TAB_ID__;
   const IPC_TOKEN = "__EBLAN_IPC_TOKEN__";
   const COMPANION_DATA = "__EBLAN_COMPANION_DATA__";
@@ -97,6 +103,7 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
         <div class="pinsbar" id="pinsbar"><span class="pins-label">Закреплено</span><div id="pins-items" style="display:flex;align-items:center;gap:6px"></div></div>
         <div class="menu-panel" id="menu-panel">
           <button class="menu-item" id="menu-newtab"><span>＋</span><span>Новая вкладка <kbd>Ctrl+T</kbd></span></button>
+          <button class="menu-item" id="menu-restore-session" style="display:none"><span>↶</span><span>Восстановить прошлый сеанс</span></button>
           <div class="zoom-row"><span>Масштаб</span><button id="zoom-out" title="Уменьшить">−</button><strong id="zoom-label">100%</strong><button id="zoom-in" title="Увеличить">＋</button><button id="zoom-reset" title="Сбросить">↺</button></div>
           <div class="menu-divider"></div>
           <button class="menu-item" id="menu-downloads"><span>↓</span><span>Загрузки <kbd>Ctrl+J</kbd></span></button>
@@ -195,7 +202,7 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
                 <p class="ai-footer-note">Для управления браузером модель должна поддерживать OpenAI-compatible tool/function calling. Запрос проверки имеет лимит 6 секунд; если сервер не ответит, интерфейс покажет ошибку и кнопку можно будет нажать снова. Для локального API CORS не требуется: запрос отправляет Rust-бэкенд браузера.</p>
               </section>
               <section class="settings-page" data-section="about">
-                <p class="page-intro">EblanBrowser 0.8.4</p>
+                <p class="page-intro">EblanBrowser 0.8.5</p>
                 <div class="setting"><span><strong>Движок страниц</strong><small>Системный WebView2 на Windows (Microsoft Edge Chromium). Версия зависит от установленного WebView2 Runtime.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">WebView2</span></div>
                 <div class="setting"><span><strong>Управление вкладками</strong><small>Каждая вкладка — отдельный WebView; профиль и cookies общие.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">До 30 вкладок</span></div>
                 <div class="setting"><span><strong>Горячие клавиши</strong><small>Ctrl+T — новая · Ctrl+W — закрыть · Ctrl+Tab — следующая · Ctrl+L — адрес · Ctrl+J — загрузки · Alt+, — настройки.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">Справка</span></div>
@@ -337,6 +344,7 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
       } catch (_) {}
       return false;
     };
+    window.__eblanRestoreSession = () => post({type:'restore_session'});
     const setStatus = message => { $('settings-status').textContent=message||''; };
     const updateVpnDisplay=()=>{const active=!!browserData.vpn_active;$('vpn-button').textContent=active?'●':'◈';$('vpn-button').classList.toggle('vpn-active',active);$('vpn-button').title=active?'VPN подключён — отключить':'Встроенный VPN';if($('vpn-status'))$('vpn-status').textContent=browserData.vpn_status||'VPN отключён';if($('vpn-toggle-settings'))$('vpn-toggle-settings').textContent=active?'Отключить VPN':'Подключить VPN';if($('vpn-toggle-settings'))$('vpn-toggle-settings').disabled=!browserData.vpn_configured&&!active;};
     window.__eblanSetVpnStatus=message=>{browserData.vpn_status=String(message||'');updateVpnDisplay();};
@@ -371,7 +379,7 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
       const s={...browserData.settings,...(settings||{})}; const c=themeColors[s.theme]||themeColors.midnight;
       const accent=s.accent_color||'#a78bfa';Object.entries({'--bar-bg':c.bar,'--sub-bg':c.sub,'--field':c.field,'--btn':c.btn,'--btn-hover':c.hover,'--fg':c.fg,'--muted':c.muted,'--line':c.line,'--accent':accent,'--accent2':'#83e6cf','--active':`color-mix(in srgb, ${accent} 25%, transparent)`}).forEach(([k,v])=>host.style.setProperty(k,v));
       $('tabsbar').classList.toggle('compact',!!s.compact_tabs);$('pinsbar').style.display=s.show_pinned_bar===false?'none':'';$('companion').classList.toggle('hidden',s.show_companion===false);$('zoom-label').textContent=Math.round((s.zoom_level||1)*100)+'%';if($('ai-assistant-title'))$('ai-assistant-title').textContent=(s.ai_assistant_name||'Мира')+' · EblanBrowser';
-      if(document.documentElement.dataset.eblanHome==='true'&&window.__eblanHomeSetData)window.__eblanHomeSetData({settings:s});
+      if(document.documentElement.dataset.eblanHome==='true'&&window.__eblanHomeSetData)window.__eblanHomeSetData({settings:s,restore_available:browserData.restore_available});
     };
     const renderPins = () => {
       const items=$('pins-items');items.replaceChildren();const pins=browserData.pinned_pages||[];
@@ -475,10 +483,10 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
     };
     const getFavicon = () => {const node=document.querySelector('link[rel~="icon"],link[rel="shortcut icon"]');if(!node)return '';try{const icon=new URL(node.href,location.href);return /^https?:$/.test(icon.protocol)?icon.href:'';}catch(_){return '';}};
     const syncAddress = () => {const isHome=document.documentElement.dataset.eblanHome==='true';if(shadow.activeElement!==address)address.value=isHome?'':location.href;renderPins();post({type:'tab_info',title:document.title||(isHome?'Новая вкладка':location.hostname),url:isHome?'eblanbrowser://home':location.href,favicon:isHome?'':getFavicon()});};
-    window.__eblanSetBrowserData = data => {if(!data)return;browserData={...browserData,...data};browserData.settings={...browserData.settings,...(data.settings||{})};if(document.documentElement.dataset.eblanHome==='true'&&window.__eblanHomeSetData)window.__eblanHomeSetData({settings:browserData.settings});applySettings(browserData.settings);renderPins();renderTabs();renderDownloads();updateVpnDisplay();};
+    window.__eblanSetBrowserData = data => {if(!data)return;browserData={...browserData,...data};browserData.settings={...browserData.settings,...(data.settings||{})};if(document.documentElement.dataset.eblanHome==='true'&&window.__eblanHomeSetData)window.__eblanHomeSetData({settings:browserData.settings,restore_available:browserData.restore_available});applySettings(browserData.settings);renderPins();renderTabs();renderDownloads();updateVpnDisplay();const restore=$('menu-restore-session');if(restore)restore.style.display=browserData.restore_available?'':'none';};
     $('back').addEventListener('click',()=>post({type:'back'}));$('forward').addEventListener('click',()=>post({type:'forward'}));$('reload').addEventListener('click',()=>post({type:'reload'}));$('home').addEventListener('click',()=>post({type:'home'}));$('pin').addEventListener('click',()=>{if(/^https?:\/\//i.test(location.href))post({type:'toggle_pin',url:location.href,title:document.title||location.href});});
     $('downloads-button').addEventListener('click',showDownloads);$('vpn-button').addEventListener('click',()=>{if(browserData.vpn_configured||browserData.vpn_active)post({type:'toggle_vpn'});else openSettings('vpn');});$('vpn-toggle-settings').addEventListener('click',()=>post({type:'toggle_vpn'}));$('vpn-config-file').addEventListener('change',()=>{const file=$('vpn-config-file').files&&$('vpn-config-file').files[0];if(file){if(file.size>1024*1024){setStatus('Конфигурация больше 1 МБ.');return;}$('vpn-status').textContent='Выбран профиль: '+file.name;}});$('vpn-import-config').addEventListener('click',()=>{const file=$('vpn-config-file').files&&$('vpn-config-file').files[0];if(!file){setStatus('Сначала выбери JSON-конфигурацию sing-box.');return;}const reader=new FileReader();reader.onload=()=>{if(typeof reader.result==='string'){post({type:'import_vpn_config',config_json:reader.result});$('vpn-status').textContent='Проверяю профиль…';}};reader.onerror=()=>setStatus('Не удалось прочитать файл конфигурации.');reader.readAsText(file);});$('close-downloads').addEventListener('click',hideDownloads);$('open-download-folder').addEventListener('click',()=>post({type:'open_downloads_folder'}));$('clear-downloads').addEventListener('click',()=>post({type:'clear_downloads'}));
-    $('menu-button').addEventListener('click',()=>{hideDownloads();$('find-panel').classList.remove('open');$('menu-panel').classList.toggle('open');});$('menu-newtab').addEventListener('click',()=>post({type:'new_tab'}));$('zoom-out').addEventListener('click',()=>changeZoom((browserData.settings.zoom_level||1)-.1));$('zoom-in').addEventListener('click',()=>changeZoom((browserData.settings.zoom_level||1)+.1));$('zoom-reset').addEventListener('click',()=>changeZoom(1));$('menu-downloads').addEventListener('click',showDownloads);$('menu-find').addEventListener('click',openFind);$('menu-print').addEventListener('click',()=>{post({type:'print'});$('menu-panel').classList.remove('open');});$('menu-clear-data').addEventListener('click',()=>{if(confirm('Удалить cookies и кэш сайтов?'))post({type:'clear_browsing_data'});$('menu-panel').classList.remove('open');});$('menu-settings').addEventListener('click',()=>openSettings('general'));$('menu-vpn').addEventListener('click',()=>openSettings('vpn'));$('menu-home').addEventListener('click',()=>{ $('menu-panel').classList.remove('open');post({type:'home'});});
+    $('menu-button').addEventListener('click',()=>{hideDownloads();$('find-panel').classList.remove('open');$('menu-panel').classList.toggle('open');});$('menu-newtab').addEventListener('click',()=>post({type:'new_tab'}));$('menu-restore-session').addEventListener('click',()=>{post({type:'restore_session'});$('menu-panel').classList.remove('open');});$('zoom-out').addEventListener('click',()=>changeZoom((browserData.settings.zoom_level||1)-.1));$('zoom-in').addEventListener('click',()=>changeZoom((browserData.settings.zoom_level||1)+.1));$('zoom-reset').addEventListener('click',()=>changeZoom(1));$('menu-downloads').addEventListener('click',showDownloads);$('menu-find').addEventListener('click',openFind);$('menu-print').addEventListener('click',()=>{post({type:'print'});$('menu-panel').classList.remove('open');});$('menu-clear-data').addEventListener('click',()=>{if(confirm('Удалить cookies и кэш сайтов?'))post({type:'clear_browsing_data'});$('menu-panel').classList.remove('open');});$('menu-settings').addEventListener('click',()=>openSettings('general'));$('menu-vpn').addEventListener('click',()=>openSettings('vpn'));$('menu-home').addEventListener('click',()=>{ $('menu-panel').classList.remove('open');post({type:'home'});});
     $('close-settings').addEventListener('click',closeSettings);$('cancel-settings').addEventListener('click',closeSettings);$('find-close').addEventListener('click',()=>{$('find-panel').classList.remove('open');});$('find-next').addEventListener('click',()=>findInPage(false));$('find-prev').addEventListener('click',()=>findInPage(true));$('find-query').addEventListener('input',()=>findInPage(false));$('find-query').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findInPage(e.shiftKey);}else if(e.key==='Escape')$('find-panel').classList.remove('open');});$('settings-overlay').addEventListener('click',e=>{if(e.target===$('settings-overlay'))closeSettings();});
     shadow.querySelector('.settings-nav').addEventListener('click', event => {
       const button = event.target && event.target.closest ? event.target.closest('.nav-item') : null;
@@ -509,6 +517,8 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
     const titleObserver=new MutationObserver(syncAddress);const titleRoot=document.head||document.documentElement;if(titleRoot)titleObserver.observe(titleRoot,{childList:true,subtree:true,characterData:true});
     const originalPushState=history.pushState.bind(history),originalReplaceState=history.replaceState.bind(history);history.pushState=function(){const result=originalPushState.apply(history,arguments);setTimeout(syncAddress,0);return result;};history.replaceState=function(){const result=originalReplaceState.apply(history,arguments);setTimeout(syncAddress,0);return result;};
   };
+  window.__eblanBrowserToolbarInstall = install;
+  window.__eblanBrowserToolbarInstalled = true;
   if(document.documentElement)install();else document.addEventListener('DOMContentLoaded',install,{once:true});
 })();
 "###;
@@ -601,6 +611,7 @@ enum IpcMessage {
     Forward,
     Reload,
     NewTab,
+    RestoreSession,
     SwitchTab { id: u64 },
     ReorderTabs { from: u64, to: u64 },
     CloseTab { id: u64 },
@@ -629,6 +640,7 @@ enum UserEvent {
     Reload(u64),
     NewTab,
     NewTabWithUrl(String),
+    RestoreSession,
     SwitchTab(u64),
     ReorderTabs { from: u64, to: u64 },
     CloseTab(u64),
@@ -1332,6 +1344,7 @@ fn create_webview(
             IpcMessage::Forward => { let _=proxy_for_ipc.send_event(UserEvent::Forward(tab_id)); }
             IpcMessage::Reload => { let _=proxy_for_ipc.send_event(UserEvent::Reload(tab_id)); }
             IpcMessage::NewTab => { let _=proxy_for_ipc.send_event(UserEvent::NewTab); }
+            IpcMessage::RestoreSession => { let _=proxy_for_ipc.send_event(UserEvent::RestoreSession); }
             IpcMessage::SwitchTab{id} => { let _=proxy_for_ipc.send_event(UserEvent::SwitchTab(id)); }
             IpcMessage::ReorderTabs{from,to} => { let _=proxy_for_ipc.send_event(UserEvent::ReorderTabs{from,to}); }
             IpcMessage::CloseTab{id} => { let _=proxy_for_ipc.send_event(UserEvent::CloseTab(id)); }
@@ -1433,9 +1446,11 @@ fn create_webview(
                 let _ = popup_proxy.send_event(UserEvent::NewTabWithUrl(url));
                 wry::NewWindowResponse::Deny
             } else if url == "about:blank" {
-                // Some sign-in/OAuth flows create a blank popup and navigate it later.
-                // Keep the platform popup path for this special case.
-                wry::NewWindowResponse::Allow
+                // Never allow a detached native popup: it would cover the tab strip
+                // and look like the browser had lost its tabs. Keep the action inside
+                // the existing tab model instead.
+                let _ = popup_proxy.send_event(UserEvent::NewTab);
+                wry::NewWindowResponse::Deny
             } else {
                 if is_external_app_url(&url) { let _ = popup_proxy.send_event(UserEvent::OpenExternal(url)); }
                 wry::NewWindowResponse::Deny
@@ -1540,6 +1555,7 @@ struct BrowserApp {
     web_context: Option<wry::WebContext>,
     active_tab_id: u64,
     next_tab_id: u64,
+    restore_available: bool,
     shared: SharedData,
     event_proxy: EventLoopProxy<UserEvent>,
     vpn_child: Option<Child>,
@@ -1548,11 +1564,6 @@ struct BrowserApp {
 }
 impl BrowserApp {
     fn broadcast_browser_data(&self) {
-        if !self.tabs.is_empty() {
-            let active_index = self.tabs.iter().position(|tab| tab.id == self.active_tab_id).unwrap_or(0);
-            let session = BrowserSession { tabs: self.tabs.iter().map(|tab| if is_web_url(&tab.url) { tab.url.clone() } else { "eblanbrowser://home".to_string() }).collect(), active_index };
-            save_json("session.json", &session);
-        }
         if let (Some(window),Some(active))=(self.window.as_ref(),self.tabs.iter().find(|t|t.id==self.active_tab_id)) {
             window.set_title(&active.title.chars().take(96).collect::<String>());
         }
@@ -1569,10 +1580,53 @@ impl BrowserApp {
         let downloads=self.shared.downloads.items.lock().map(|v|v.clone()).unwrap_or_default();
         let tabs:Vec<TabInfo>=self.tabs.iter().map(|t|TabInfo{id:t.id,title:t.title.clone(),url:t.url.clone(),favicon:t.favicon.clone(),is_loading:t.is_loading}).collect();
         let vpn_configured = vpn_config_path().is_some_and(|p| p.exists()) && sing_box_executable().is_some_and(|p| p.exists());
-        let json=safe_json(&serde_json::json!({"pinned_pages":pins,"settings":public_settings,"tabs":tabs,"downloads":downloads,"downloads_dir":downloads_dir().to_string_lossy(),"active_tab_id":self.active_tab_id,"vpn_active":self.vpn_active,"vpn_status":self.vpn_status,"vpn_configured":vpn_configured}));
+        let json=safe_json(&serde_json::json!({"pinned_pages":pins,"settings":public_settings,"tabs":tabs,"downloads":downloads,"downloads_dir":downloads_dir().to_string_lossy(),"active_tab_id":self.active_tab_id,"restore_available":self.restore_available,"vpn_active":self.vpn_active,"vpn_status":self.vpn_status,"vpn_configured":vpn_configured}));
         let script=format!("if(window.__eblanSetBrowserData)window.__eblanSetBrowserData({json});");
         for tab in &self.tabs { let _=tab.webview.evaluate_script(&script); }
     }
+    fn save_session_snapshot(&self) {
+        if self.tabs.is_empty() { return; }
+        let active_index = self.tabs.iter().position(|tab| tab.id == self.active_tab_id).unwrap_or(0);
+        let session = BrowserSession {
+            tabs: self.tabs.iter().map(|tab| if is_web_url(&tab.url) { tab.url.clone() } else { "eblanbrowser://home".to_string() }).collect(),
+            active_index,
+        };
+        save_json("session.json", &session);
+    }
+
+    fn restore_previous_session(&mut self) {
+        let session = load_json::<BrowserSession>("session.json");
+        let saved_tabs: Vec<String> = session.tabs.into_iter().take(30).collect();
+        if saved_tabs.is_empty() {
+            self.restore_available = false;
+            self.broadcast_browser_data();
+            return;
+        }
+
+        // The browser always starts on Home. Restoring is an explicit user action
+        // and replaces that clean start tab with the previously saved tab set.
+        self.tabs.clear();
+        for saved in saved_tabs {
+            if saved == "eblanbrowser://home" {
+                self.add_tab(home_page_url().ok());
+            } else if is_web_url(&saved) {
+                self.add_tab(Some(saved));
+            }
+        }
+        if self.tabs.is_empty() {
+            self.add_tab(home_page_url().ok());
+        }
+        let index = session.active_index.min(self.tabs.len().saturating_sub(1));
+        if let Some(tab) = self.tabs.get(index) {
+            let active = tab.id;
+            self.restore_available = false;
+            self.show_tab(active);
+        } else {
+            self.restore_available = false;
+            self.broadcast_browser_data();
+        }
+    }
+
     fn show_tab(&mut self,id:u64) {
         if !self.tabs.iter().any(|t|t.id==id){return;}
         self.active_tab_id=id;
@@ -1609,17 +1663,11 @@ impl BrowserApp {
 
     fn close_tab(&mut self,id:u64) {
         let Some(index)=self.tabs.iter().position(|t|t.id==id) else{return;};
-        if self.tabs.len()==1 {
-            if let Some(tab)=self.tabs.first_mut(){
-                match home_page_url() {
-                    Ok(url) => if let Err(error)=tab.webview.load_url(&url) { eprintln!("Не удалось открыть домашнюю страницу: {error}"); },
-                    Err(error) => { eprintln!("{error}. Открываю Яндекс."); let _=tab.webview.load_url("https://yandex.ru/"); }
-                }
-                tab.title="EblanBrowser — Домашняя страница".into();tab.url="eblanbrowser://home".into();tab.favicon=None;tab.is_loading=true;
-            }
-            self.broadcast_browser_data();return;
-        }
         self.tabs.remove(index);
+        if self.tabs.is_empty() {
+            self.add_tab(home_page_url().ok());
+            return;
+        }
         if self.active_tab_id==id {let next=self.tabs.get(index.min(self.tabs.len()-1)).map(|t|t.id).unwrap_or(self.tabs[0].id);self.show_tab(next);} else {self.broadcast_browser_data();}
     }
     fn navigate_home(&mut self,id:u64) {
@@ -1951,23 +1999,9 @@ impl ApplicationHandler<UserEvent> for BrowserApp {
         if let Some(url) = first_arg {
             self.add_tab(Some(url));
         } else {
-            let session = load_json::<BrowserSession>("session.json");
-            let saved_tabs: Vec<String> = session.tabs.into_iter().take(30).collect();
-            if saved_tabs.is_empty() {
-                self.add_tab(None);
-            } else {
-                let home_url = home_page_url().ok();
-                for saved in saved_tabs {
-                    if saved == "eblanbrowser://home" { self.add_tab(home_url.clone()); }
-                    else if is_web_url(&saved) { self.add_tab(Some(saved)); }
-                }
-                if self.tabs.is_empty() { self.add_tab(None); }
-                if !self.tabs.is_empty() {
-                    let index = session.active_index.min(self.tabs.len() - 1);
-                    let active = self.tabs[index].id;
-                    self.show_tab(active);
-                }
-            }
+            // Start from a clean Home page every time. The previous session remains
+            // saved in session.json and can be restored from the browser menu.
+            self.add_tab(home_page_url().ok());
         }
         if self.tabs.is_empty(){event_loop.exit();return;}
         self.broadcast_browser_data();
@@ -1987,11 +2021,24 @@ impl ApplicationHandler<UserEvent> for BrowserApp {
             UserEvent::Reload(id)=>if let Some(t)=self.tabs.iter().find(|t|t.id==id){let _=t.webview.reload();},
             UserEvent::NewTab=>self.add_tab(None),
             UserEvent::NewTabWithUrl(url)=>self.add_tab(Some(url)),
+            UserEvent::RestoreSession=>self.restore_previous_session(),
             UserEvent::SwitchTab(id)=>self.show_tab(id),
             UserEvent::ReorderTabs{from,to}=>self.reorder_tabs(from,to),
             UserEvent::CloseTab(id)=>self.close_tab(id),
             UserEvent::UpdateTabInfo{id,title,url,favicon}=>{if let Some(tab)=self.tabs.iter_mut().find(|t|t.id==id){let title=title.trim().chars().take(100).collect::<String>();tab.title=if title.is_empty(){"Новая вкладка".into()}else{title};tab.url=url;tab.favicon=favicon;}self.broadcast_browser_data();},
-            UserEvent::PageLoading{id,is_loading}=>{if let Some(tab)=self.tabs.iter_mut().find(|t|t.id==id){tab.is_loading=is_loading;}self.broadcast_browser_data();},
+            UserEvent::PageLoading{id,is_loading}=>{
+                if let Some(tab)=self.tabs.iter_mut().find(|t|t.id==id){tab.is_loading=is_loading;}
+                if !is_loading {
+                    if let Some(tab)=self.tabs.iter().find(|t|t.id==id) {
+                        // Some complex sites replace their top-level document while
+                        // bootstrapping. Re-run the idempotent toolbar installer after
+                        // navigation so the browser controls cannot disappear.
+                        let script=toolbar_script(tab.id,&tab.ipc_token);
+                        let _=tab.webview.evaluate_script(&script);
+                    }
+                }
+                self.broadcast_browser_data();
+            },
             UserEvent::SetDefaultBrowser=>self.default_browser_action(),
             UserEvent::ClearBrowsingData=>self.clear_browsing_data(),
             UserEvent::OpenDownload(id)=>self.open_download(id),
@@ -2040,7 +2087,7 @@ impl ApplicationHandler<UserEvent> for BrowserApp {
     }
     fn window_event(&mut self,event_loop:&ActiveEventLoop,_window_id:WindowId,event:WindowEvent) {
         match event {
-            WindowEvent::CloseRequested=>event_loop.exit(),
+            WindowEvent::CloseRequested=>{self.save_session_snapshot();event_loop.exit();},
             WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Back, .. } => {
                 if let Some(tab) = self.tabs.iter().find(|tab| tab.id == self.active_tab_id) { let _ = tab.webview.go_back(); }
             }
@@ -2096,8 +2143,10 @@ fn register_default_browser() -> String {
 fn main() {
     let event_loop=EventLoop::<UserEvent>::with_user_event().build().expect("Не удалось создать цикл событий");
     let proxy=event_loop.create_proxy();
+    let saved_session = load_json::<BrowserSession>("session.json");
+    let restore_available = !saved_session.tabs.is_empty() && (saved_session.tabs.len() > 1 || saved_session.tabs.iter().any(|url| is_web_url(url)));
     let app=BrowserApp{
-        window:None,tabs:Vec::new(),web_context:None,active_tab_id:1,next_tab_id:1,
+        window:None,tabs:Vec::new(),web_context:None,active_tab_id:1,next_tab_id:1,restore_available,
         shared:SharedData{pinned_pages:Arc::new(Mutex::new(load_pinned_pages())),settings:Arc::new(Mutex::new(load_json::<BrowserSettings>("settings.json").sanitized())),downloads:{let store=DownloadStore::default();if let Ok(mut items)=store.items.lock(){*items=load_downloads();store.next_id.store(items.iter().map(|d|d.id).max().unwrap_or(0)+1,std::sync::atomic::Ordering::Relaxed);}store},ai_history:Arc::new(Mutex::new(sanitize_ai_history(load_json("assistant_history.json"))))},
         event_proxy:proxy,
         vpn_child:None,vpn_active:false,vpn_status:"VPN отключён".into(),

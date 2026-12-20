@@ -1,4 +1,4 @@
-# EblanBrowser 0.8.4
+# EblanBrowser 0.8.5
 
 Настольный браузер на Rust + Wry + WebView2 для Windows.
 
@@ -17,7 +17,7 @@
 1. Установи Rust через https://rustup.rs/ и Microsoft Edge WebView2 Runtime.
 2. В корне проекта выполни `cargo check --release`, `cargo test --release`, затем `cargo build --release`.
 3. Или запусти `build_windows.bat`.
-4. Для полной поставки VPN используй GitHub Actions artifact `EblanBrowser-0.8.4-windows-x64-with-VPN`: рядом с `EblanBrowser.exe` должен лежать `sing-box.exe`.
+4. Для полной поставки VPN используй GitHub Actions artifact `EblanBrowser-0.8.5-windows-x64-with-VPN`: рядом с `EblanBrowser.exe` должен лежать `sing-box.exe`.
 
 GitHub Actions из `.github/workflows/build.yml` выполняет `cargo check`, тесты, сборку EXE и проверенную упаковку sing-box.
 
@@ -72,3 +72,11 @@ GitHub Actions из `.github/workflows/build.yml` выполняет `cargo chec
 - Переключение разделов настроек переведено на единый обработчик; панель настроек получила корректную прокрутку.
 - Для команд интерфейса добавлен резервный мост WebView2.
 
+
+
+## Исправления 0.8.5
+
+- На завершении навигации браузер повторно проверяет наличие панели управления и восстанавливает её, если сайт заменил документ.
+- Всплывающие `about:blank` окна больше не создают отдельное окно без вкладок; они обрабатываются внутри вкладочного браузера.
+- Закрытие последней вкладки создаёт новую домашнюю вкладку.
+- При обычном запуске всегда открывается домашняя страница. Предыдущий сеанс записывается при штатном закрытии и восстанавливается вручную через меню браузера.

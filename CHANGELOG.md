@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.5
+- YouTube and other sites that replace their top-level document receive an idempotent toolbar re-install after navigation completion.
+- Blank popups are no longer allowed to create detached native windows; popup navigation stays inside the tabbed browser.
+- Closing the last tab creates a fresh Home tab instead of silently reusing the existing tab.
+- Normal browser startup always opens Home. The previous session is saved on orderly exit and can be restored explicitly from the browser menu.
+- Added a visible "Restore previous session" command when a restorable session exists.
+
 ## 0.8.4
 - Moved the new-tab button out of the horizontally scrolling tab list so it remains stable and aligned.
 - Reworked toolbar placement: the browser bar stays fixed while the document root reserves its height; removed the injected flex/grid spacer that could distort sites.

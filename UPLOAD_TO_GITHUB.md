@@ -1,11 +1,11 @@
-# Как обновить EblanBrowser до 0.8.4
+# Как обновить EblanBrowser до 0.8.5
 
 1. Распакуй архив.
-2. Загрузи **содержимое** папки `EblanBrowser_0.8.4` в корень репозитория GitHub с заменой прежних файлов.
+2. Загрузи **содержимое** папки `EblanBrowser_0.8.5` в корень репозитория GitHub с заменой прежних файлов.
 3. Убедись, что существует `.github/workflows/build.yml`.
 4. Нажми Commit changes.
 5. Открой Actions и дождись `cargo check`, тестов и `cargo build`.
-6. Скачай artifact `EblanBrowser-0.8.4-windows-x64-with-VPN`. В нём должны быть `EblanBrowser.exe` и `sing-box.exe`.
+6. Скачай artifact `EblanBrowser-0.8.5-windows-x64-with-VPN`. В нём должны быть `EblanBrowser.exe` и `sing-box.exe`.
 
 ## Подключить Миру к локальному API
 
