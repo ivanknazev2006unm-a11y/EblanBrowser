@@ -10,8 +10,8 @@ fn main() {
         resources.set_icon("assets/eblanbrowser.ico");
         resources.set("FileDescription", "EblanBrowser");
         resources.set("ProductName", "EblanBrowser");
-        resources.set("FileVersion", "0.8.1.0");
-        resources.set("ProductVersion", "0.8.1.0");
+        resources.set("FileVersion", "0.8.2.0");
+        resources.set("ProductVersion", "0.8.2.0");
         resources.compile().expect("Не удалось встроить иконку EblanBrowser.exe");
     }
 }
