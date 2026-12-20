@@ -1,3 +1,11 @@
+# Changelog
+
+## 0.5.1
+- Fixed the blank start page on Windows by writing the built-in home screen to `%APPDATA%\EblanBrowser\home.html` and loading it with a normal `file://` navigation instead of WebView2 `NavigateToString`.
+- Allow only the exact generated local home-page URL through the navigation filter; other local-file navigation remains blocked.
+- If the local home page cannot be written, fall back to Yandex instead of showing an empty window.
+- Added the `url` crate for correct Windows file URL escaping (including spaces and non-Latin user profile paths).
+
 # История изменений
 
 ## 0.5.0

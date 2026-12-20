@@ -18,6 +18,7 @@ use winit::{
     window::{Window, WindowId},
 };
 use wry::{dpi::{LogicalPosition, LogicalSize as WryLogicalSize}, Rect, WebViewBuilder};
+use url::Url;
 
 const HOME_PAGE: &str = r###"<!doctype html>
 <html lang="ru" data-eblan-home="true">
@@ -153,7 +154,7 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
                 <p class="page-intro">Подключение и выбор сервера выполняются в Happ. Браузер не показывает фиктивный статус VPN.</p>
               </section>
               <section class="settings-page" data-section="about">
-                <p class="page-intro">EblanBrowser 0.5.0</p>
+                <p class="page-intro">EblanBrowser 0.5.1</p>
                 <div class="setting"><span><strong>Движок страниц</strong><small>Системный WebView2 на Windows (Microsoft Edge Chromium). Версия зависит от установленного WebView2 Runtime.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">WebView2</span></div>
                 <div class="setting"><span><strong>Управление вкладками</strong><small>Каждая вкладка — отдельный WebView; профиль и cookies общие.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">До 30 вкладок</span></div>
                 <div class="setting"><span><strong>Горячие клавиши</strong><small>Ctrl+T — новая · Ctrl+W — закрыть · Ctrl+Tab — следующая · Ctrl+L — адрес · Ctrl+J — загрузки · Alt+, — настройки.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">Справка</span></div>
@@ -392,7 +393,24 @@ fn toolbar_script(tab_id: u64, ipc_token: &str) -> String {
         .replace("__EBLAN_IPC_TOKEN__", ipc_token)
         .replace("__EBLAN_COMPANION_DATA__", &format!("data:image/png;base64,{companion}"))
 }
-fn home_page_html() -> String { HOME_PAGE.to_string() }
+/// Save the built-in start page as a real local document and return a properly
+/// escaped file:// URL. WebView2's NavigateToString path can fail silently on
+/// some Windows builds while normal HTTPS navigation still works. Loading a
+/// trusted file URL uses the same navigation path as ordinary sites.
+fn home_page_url() -> Result<String, String> {
+    let directory = app_data_dir().ok_or_else(|| "Не удалось определить папку данных EblanBrowser".to_string())?;
+    fs::create_dir_all(&directory).map_err(|e| format!("Не удалось создать папку домашней страницы: {e}"))?;
+    let path = directory.join("home.html");
+    fs::write(&path, HOME_PAGE.as_bytes()).map_err(|e| format!("Не удалось сохранить домашнюю страницу: {e}"))?;
+    Url::from_file_path(&path)
+        .map(|url| url.to_string())
+        .map_err(|_| format!("Не удалось преобразовать путь домашней страницы в URL: {}", path.display()))
+}
+
+fn is_home_page_url(candidate: &str, expected: &str) -> bool {
+    Url::parse(candidate).ok().zip(Url::parse(expected).ok())
+        .is_some_and(|(candidate, expected)| candidate == expected)
+}
 fn make_ipc_token(tab_id: u64) -> String {
     let nanos=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d|d.as_nanos()).unwrap_or_default();
     format!("{:032x}-{:08x}-{:016x}",nanos,std::process::id(),tab_id)
@@ -565,6 +583,14 @@ fn create_webview(
     let download_started_proxy = proxy.clone();
     let download_completed_store = shared.downloads.clone();
     let download_completed_proxy = proxy.clone();
+    let local_home_url = match home_page_url() {
+        Ok(url) => url,
+        Err(error) => {
+            eprintln!("{error}. Временно открываю Яндекс вместо домашней страницы.");
+            "https://yandex.ru/".to_string()
+        }
+    };
+    let allowed_home_url = local_home_url.clone();
     let builder = WebViewBuilder::new_with_web_context(web_context)
         .with_bounds(bounds)
         .with_visible(visible)
@@ -584,7 +610,7 @@ fn create_webview(
             }
         })
         .with_navigation_handler(move |url| {
-            if is_web_url(&url) || url == "about:blank" || url.starts_with("about:srcdoc") || url.starts_with("blob:") {
+            if is_web_url(&url) || url == "about:blank" || url.starts_with("about:srcdoc") || url.starts_with("blob:") || is_home_page_url(&url, &allowed_home_url) {
                 true
             } else {
                 if is_external_app_url(&url) { let _ = navigation_proxy.send_event(UserEvent::OpenExternal(url)); }
@@ -644,7 +670,7 @@ fn create_webview(
             persist_downloads(&download_completed_store);
             let _ = download_completed_proxy.send_event(UserEvent::RefreshBrowserData);
         });
-    let builder=if let Some(url)=initial_url { builder.with_url(url) } else { builder.with_html(home_page_html()) };
+    let builder=if let Some(url)=initial_url { builder.with_url(url) } else { builder.with_url(local_home_url) };
     builder.build_as_child(window)
 }
 
@@ -712,7 +738,13 @@ impl BrowserApp {
     fn close_tab(&mut self,id:u64) {
         let Some(index)=self.tabs.iter().position(|t|t.id==id) else{return;};
         if self.tabs.len()==1 {
-            if let Some(tab)=self.tabs.first_mut(){let html=home_page_html();let _=tab.webview.load_html(&html);tab.title="EblanBrowser — Домашняя страница".into();tab.url="eblanbrowser://home".into();}
+            if let Some(tab)=self.tabs.first_mut(){
+                match home_page_url() {
+                    Ok(url) => if let Err(error)=tab.webview.load_url(&url) { eprintln!("Не удалось открыть домашнюю страницу: {error}"); },
+                    Err(error) => { eprintln!("{error}. Открываю Яндекс."); let _=tab.webview.load_url("https://yandex.ru/"); }
+                }
+                tab.title="EblanBrowser — Домашняя страница".into();tab.url="eblanbrowser://home".into();tab.favicon=None;tab.is_loading=true;
+            }
             self.broadcast_browser_data();return;
         }
         self.tabs.remove(index);
@@ -720,9 +752,11 @@ impl BrowserApp {
     }
     fn navigate_home(&mut self,id:u64) {
         if let Some(tab)=self.tabs.iter_mut().find(|t|t.id==id){
-            let html=home_page_html();
-            if let Err(e)=tab.webview.load_html(&html){eprintln!("Не удалось открыть домашнюю страницу: {e}");}
-            tab.title="EblanBrowser — Домашняя страница".into();tab.url="eblanbrowser://home".into();
+            match home_page_url() {
+                Ok(url) => if let Err(error)=tab.webview.load_url(&url) { eprintln!("Не удалось открыть домашнюю страницу: {error}"); },
+                Err(error) => { eprintln!("{error}. Открываю Яндекс."); let _=tab.webview.load_url("https://yandex.ru/"); }
+            }
+            tab.title="EblanBrowser — Домашняя страница".into();tab.url="eblanbrowser://home".into();tab.favicon=None;tab.is_loading=true;
         }
         self.broadcast_browser_data();
     }
@@ -875,6 +909,16 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::{clean_download_name, happ_import_url, is_external_app_url, is_web_url, BrowserSettings};
+
+    #[test]
+    fn local_home_page_url_is_normalized_and_restricted_to_expected_file() {
+        let root = std::env::temp_dir().join("EblanBrowser тестовая папка");
+        let expected = url::Url::from_file_path(root.join("home page.html")).unwrap().to_string();
+        let same = expected.clone();
+        assert!(super::is_home_page_url(&same, &expected));
+        let other = url::Url::from_file_path(root.join("secret.txt")).unwrap().to_string();
+        assert!(!super::is_home_page_url(&other, &expected));
+    }
 
     #[test]
     fn accepts_only_http_and_https_navigation_urls() {
