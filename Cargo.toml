@@ -1,6 +1,6 @@
 [package]
 name = "eblan_browser"
-version = "0.6.1"
+version = "0.7.1"
 edition = "2021"
 rust-version = "1.92"
 description = "EblanBrowser — лёгкий настольный браузер на Rust и системном WebView"
@@ -9,7 +9,7 @@ description = "EblanBrowser — лёгкий настольный браузер
 base64 = "0.22"
 winit = "0.30.13"
 wry = "0.58.2"
-image = { version = "0.25", default-features = false, features = ["png"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
