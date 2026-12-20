@@ -166,9 +166,11 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
                 <p class="page-intro">VPN-клиент включён в сборку. Нужен профиль sing-box JSON от твоего VPN-провайдера или собственного сервера. VPN действует только на вкладки EblanBrowser, не меняет системный прокси Windows и не предоставляет сервер или подписку. Не импортируй неизвестные конфигурации.</p>
               </section>
               <section class="settings-page" data-section="ai">
-                <p class="page-intro">Подключи нейросеть для Миры. В режиме агента она может управлять вкладками, выполнять поиск, открывать страницы, закреплять сайты и работать со списком загрузок. Для вызова инструментов выбери модель с поддержкой function calling. Перед закрытием вкладки, запуском скачивания и переключением VPN Мира запросит подтверждение. История хранится локально. Чтение содержимого страницы включается отдельно.</p>
-                <div class="setting"><span><strong>API endpoint</strong><small>Для Ollama обычно http://localhost:11434/v1. Для облачного сервиса укажи его OpenAI-compatible адрес.</small></span><input id="setting-ai-endpoint" type="text" placeholder="http://localhost:11434/v1"></div>
-                <div class="setting"><span><strong>Модель</strong><small>Рекомендуемая локальная модель: qwen3:8b (примерно 5,2 ГБ).</small></span><input id="setting-ai-model" type="text" placeholder="qwen3:8b"></div>
+                <p class="page-intro">Подключи локальную нейросеть через OpenAI-compatible API. По адресу из твоего сообщения используется http://localhost:13372/v1; если сервер запущен на порту 1235, выбери кнопку 1235. Мира отправляет запросы из Rust-бэкенда браузера, поэтому CORS в локальном API обычно не нужен. Для управления браузером модель должна поддерживать tools/function calling.</p>
+                <div class="setting"><span><strong>API endpoint</strong><small>Локальный API: http://localhost:13372/v1 (если твой сервер слушает порт 1235, выбери быстрый переключатель ниже). Для облачного сервиса укажи OpenAI-compatible адрес.</small></span><input id="setting-ai-endpoint" type="text" placeholder="http://localhost:13372/v1"></div>
+                <div class="setting"><span><strong>Модель</strong><small>Выбери идентификатор, который вернёт твой локальный API. Можно выбрать из найденных моделей.</small></span><input id="setting-ai-model" type="text" list="ai-model-options" placeholder="Имя модели из локального API"><datalist id="ai-model-options"></datalist></div>
+                <div class="setting"><span><strong>Быстрый выбор локального порта</strong><small>В твоём сообщении указаны два порта: 1235 и 13372. Выбери тот, на котором запущен API-сервер.</small></span><div style="display:flex;gap:7px"><button type="button" id="ai-port-1235">Порт 1235</button><button type="button" id="ai-port-13372">Порт 13372</button></div></div>
+                <div class="setting"><span><strong>Проверка локального API</strong><small id="ai-connection-status">Нажми «Проверить API», чтобы проверить сервер и получить список моделей.</small></span><button type="button" id="test-ai-connection">Проверить API</button></div>
                 <div class="setting"><span><strong>Имя помощницы</strong><small>Как она будет представляться в чате.</small></span><input id="setting-ai-name" type="text" maxlength="32" placeholder="Мира"></div>
                 <div class="setting"><span><strong>Стиль общения</strong><small>Настрой тон ответов помощницы.</small></span><select id="setting-ai-personality"><option value="friendly">Дружелюбный</option><option value="calm">Спокойный</option><option value="professional">Профессиональный</option><option value="playful">С лёгким юмором</option></select></div>
                 <div class="setting"><span><strong>Мои инструкции для помощницы</strong><small>Например: отвечай кратко, учитывай что я начинающий программист, объясняй новые термины. Сохраняется в профиле браузера.</small></span><textarea id="setting-ai-custom-instructions" rows="4" maxlength="3000" placeholder="Дополнительные пожелания к ответам…"></textarea></div>
@@ -178,7 +180,7 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
                 <p class="page-intro">Для локальной работы установи Ollama и выполни <code>ollama run qwen3:8b</code>. Для режима агента модель должна поддерживать OpenAI-compatible tools/function calling. Например, можно использовать Ollama с моделью, поддерживающей инструменты, либо облачную модель через OpenRouter. Мира может управлять только функциями EblanBrowser; опасные действия дополнительно подтверждаются системным окном Windows. EblanBrowser не содержит веса нейросети и не гарантирует качество на уровне Алисы без сильной модели.</p>
               </section>
               <section class="settings-page" data-section="about">
-                <p class="page-intro">EblanBrowser 0.8.0</p>
+                <p class="page-intro">EblanBrowser 0.8.1</p>
                 <div class="setting"><span><strong>Движок страниц</strong><small>Системный WebView2 на Windows (Microsoft Edge Chromium). Версия зависит от установленного WebView2 Runtime.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">WebView2</span></div>
                 <div class="setting"><span><strong>Управление вкладками</strong><small>Каждая вкладка — отдельный WebView; профиль и cookies общие.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">До 30 вкладок</span></div>
                 <div class="setting"><span><strong>Горячие клавиши</strong><small>Ctrl+T — новая · Ctrl+W — закрыть · Ctrl+Tab — следующая · Ctrl+L — адрес · Ctrl+J — загрузки · Alt+, — настройки.</small></span><span style="color:var(--muted);font-size:11px;text-align:right">Справка</span></div>
@@ -261,7 +263,7 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
         placingChrome = false;
       }
     };
-    let browserData = {settings:{theme:'midnight',accent_color:'#a78bfa',search_engine:'yandex',compact_tabs:false,show_pinned_bar:true,show_companion:true,new_tab:'home',zoom_level:1,home_background:'aurora',home_background_image:'',ai_endpoint:'http://localhost:11434/v1',ai_model:'qwen3:8b',ai_assistant_name:'Мира',ai_personality:'friendly',ai_custom_instructions:'',ai_page_context:false,ai_key_configured:false},pinned_pages:[],tabs:[],downloads:[],active_tab_id:TAB_ID};
+    let browserData = {settings:{theme:'midnight',accent_color:'#a78bfa',search_engine:'yandex',compact_tabs:false,show_pinned_bar:true,show_companion:true,new_tab:'home',zoom_level:1,home_background:'aurora',home_background_image:'',ai_endpoint:'http://localhost:13372/v1',ai_model:'qwen3:8b',ai_assistant_name:'Мира',ai_personality:'friendly',ai_custom_instructions:'',ai_page_context:false,ai_key_configured:false},pinned_pages:[],tabs:[],downloads:[],active_tab_id:TAB_ID};
     const post = message => { if(window.ipc && typeof window.ipc.postMessage==='function') { try { window.ipc.postMessage(JSON.stringify({...message,tab_id:TAB_ID,ipc_token:IPC_TOKEN})); return true; } catch (_) {} } return false; };
     const setStatus = message => { $('settings-status').textContent=message||''; };
     const updateVpnDisplay=()=>{const active=!!browserData.vpn_active;$('vpn-button').textContent=active?'●':'◈';$('vpn-button').classList.toggle('vpn-active',active);$('vpn-button').title=active?'VPN подключён — отключить':'Встроенный VPN';if($('vpn-status'))$('vpn-status').textContent=browserData.vpn_status||'VPN отключён';if($('vpn-toggle-settings'))$('vpn-toggle-settings').textContent=active?'Отключить VPN':'Подключить VPN';if($('vpn-toggle-settings'))$('vpn-toggle-settings').disabled=!browserData.vpn_configured&&!active;};
@@ -272,6 +274,7 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
     window.__eblanSetAiHistory=items=>{aiHistory.splice(0,aiHistory.length);$('ai-messages').replaceChildren();(Array.isArray(items)?items:[]).slice(-40).forEach(item=>{if(item&&['user','assistant'].includes(item.role)&&typeof item.content==='string'){aiHistory.push({role:item.role,content:item.content});addAiMessage(item.role,item.content);}});if(!aiHistory.length)showAiEmpty();};
     window.__eblanAiHistoryCleared=()=>{aiHistory.splice(0,aiHistory.length);$('ai-messages').replaceChildren();showAiEmpty();$('ai-status').textContent='История очищена.';};
     window.__eblanAiReply=reply=>{const text=String(reply||'Не удалось получить ответ.');aiHistory.push({role:'assistant',content:text});addAiMessage('assistant',text);$('ai-status').textContent='Готова помочь.';$('ai-send').disabled=false;};
+    window.__eblanAiConnectionResult=(message,models)=>{const status=$('ai-connection-status');if(status)status.textContent=String(message||'Проверка завершена.');const list=$('ai-model-options');if(list){list.replaceChildren();(Array.isArray(models)?models:[]).forEach(model=>{const option=document.createElement('option');option.value=String(model);list.append(option);});}if(Array.isArray(models)&&models.length){const current=$('setting-ai-model').value.trim();if(!current||!models.includes(current))$('setting-ai-model').value=models[0];}};
     const initCompanionSprite=()=>{
       const sprite=$('companion-fallback');
       if(sprite){sprite.style.display='block';sprite.setAttribute('aria-label','Живая помощница EblanBrowser');}
@@ -364,7 +367,7 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
     const openFind = () => {$('menu-panel').classList.remove('open');hideDownloads();$('find-panel').classList.add('open');$('find-query').focus();$('find-query').select();};
     const findInPage = backwards => {const q=$('find-query').value;if(!q){$('find-status').textContent='';return;}const found=window.find(q,false,!!backwards,true,false,false);$('find-status').textContent=found?'Найдено':'Нет совпадений';};
     const setSettingsPage = name => {shadow.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===name));shadow.querySelectorAll('.settings-page').forEach(p=>p.classList.toggle('active',p.dataset.section===name));const titles={general:'Основные',appearance:'Внешний вид',downloads:'Загрузки',privacy:'Конфиденциальность',vpn:'VPN и Happ',ai:'Нейросеть',about:'О программе'};$('settings-title').textContent=titles[name]||'Настройки';};
-    const openSettings = (page='general') => {const s=browserData.settings;$('setting-theme').value=s.theme||'midnight';$('setting-accent').value=s.accent_color||'#a78bfa';$('setting-search').value=s.search_engine||'yandex';$('setting-zoom').value=String(s.zoom_level||1);$('setting-compact').checked=!!s.compact_tabs;$('setting-pins').checked=s.show_pinned_bar!==false;$('setting-companion').checked=s.show_companion!==false;$('setting-newtab').value=s.new_tab||'home';$('setting-home-background').value=s.home_background||'aurora';$('setting-home-background-file').value='';$('home-background-status').textContent=(s.home_background_image||'').startsWith('local:')?'Свой фон уже сохранён в профиле.':'Пользовательский фон не выбран.';$('setting-ai-endpoint').value=s.ai_endpoint||'http://localhost:11434/v1';$('setting-ai-model').value=s.ai_model||'qwen3:8b';$('setting-ai-name').value=s.ai_assistant_name||'Мира';$('setting-ai-personality').value=s.ai_personality||'friendly';$('setting-ai-custom-instructions').value=s.ai_custom_instructions||'';$('setting-ai-page-context').checked=!!s.ai_page_context;$('setting-ai-key').value='';$('setting-ai-clear').checked=false;$('ai-key-note').textContent=s.ai_key_configured?'API key уже сохранён. Оставь поле пустым, чтобы не менять его.':'Необязательно для локальной Ollama. Ключ хранится в локальном settings.json профиля браузера без шифрования; не используй на общем компьютере.';$('downloads-location').textContent=browserData.downloads_dir||'Папка «Загрузки» пользователя Windows';updateVpnDisplay();setStatus('');setSettingsPage(page);$('menu-panel').classList.remove('open');hideDownloads();$('find-panel').classList.remove('open');$('settings-overlay').classList.add('open');};
+    const openSettings = (page='general') => {const s=browserData.settings;$('setting-theme').value=s.theme||'midnight';$('setting-accent').value=s.accent_color||'#a78bfa';$('setting-search').value=s.search_engine||'yandex';$('setting-zoom').value=String(s.zoom_level||1);$('setting-compact').checked=!!s.compact_tabs;$('setting-pins').checked=s.show_pinned_bar!==false;$('setting-companion').checked=s.show_companion!==false;$('setting-newtab').value=s.new_tab||'home';$('setting-home-background').value=s.home_background||'aurora';$('setting-home-background-file').value='';$('home-background-status').textContent=(s.home_background_image||'').startsWith('local:')?'Свой фон уже сохранён в профиле.':'Пользовательский фон не выбран.';$('setting-ai-endpoint').value=s.ai_endpoint||'http://localhost:13372/v1';$('setting-ai-model').value=s.ai_model||'qwen3:8b';$('setting-ai-name').value=s.ai_assistant_name||'Мира';$('setting-ai-personality').value=s.ai_personality||'friendly';$('setting-ai-custom-instructions').value=s.ai_custom_instructions||'';$('setting-ai-page-context').checked=!!s.ai_page_context;$('setting-ai-key').value='';$('setting-ai-clear').checked=false;$('ai-key-note').textContent=s.ai_key_configured?'API key уже сохранён. Оставь поле пустым, чтобы не менять его.':'Необязательно для локальной Ollama. Ключ хранится в локальном settings.json профиля браузера без шифрования; не используй на общем компьютере.';$('downloads-location').textContent=browserData.downloads_dir||'Папка «Загрузки» пользователя Windows';updateVpnDisplay();setStatus('');setSettingsPage(page);$('menu-panel').classList.remove('open');hideDownloads();$('find-panel').classList.remove('open');$('settings-overlay').classList.add('open');};
     const closeSettings=()=>{$('settings-overlay').classList.remove('open');};
     const navigate = () => {
       const raw=address.value.trim();
@@ -390,7 +393,11 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
     $('close-settings').addEventListener('click',closeSettings);$('cancel-settings').addEventListener('click',closeSettings);$('find-close').addEventListener('click',()=>{$('find-panel').classList.remove('open');});$('find-next').addEventListener('click',()=>findInPage(false));$('find-prev').addEventListener('click',()=>findInPage(true));$('find-query').addEventListener('input',()=>findInPage(false));$('find-query').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findInPage(e.shiftKey);}else if(e.key==='Escape')$('find-panel').classList.remove('open');});$('settings-overlay').addEventListener('click',e=>{if(e.target===$('settings-overlay'))closeSettings();});
     shadow.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>setSettingsPage(button.dataset.page)));
     $('save-settings').addEventListener('click',()=>{const settings={theme:$('setting-theme').value,accent_color:$('setting-accent').value,search_engine:$('setting-search').value,zoom_level:parseFloat($('setting-zoom').value)||1,compact_tabs:$('setting-compact').checked,show_pinned_bar:$('setting-pins').checked,show_companion:$('setting-companion').checked,new_tab:$('setting-newtab').value,home_background:$('setting-home-background').value,home_background_image:browserData.settings.home_background_image||'',ai_endpoint:$('setting-ai-endpoint').value.trim(),ai_model:$('setting-ai-model').value.trim(),ai_assistant_name:$('setting-ai-name').value.trim(),ai_personality:$('setting-ai-personality').value,ai_custom_instructions:$('setting-ai-custom-instructions').value,ai_page_context:$('setting-ai-page-context').checked};const key=$('setting-ai-key').value.trim();if(key)settings.ai_api_key=key;const clearAiKey=$('setting-ai-clear').checked;post({type:'save_settings',settings,clear_ai_key:clearAiKey});post({type:'set_zoom',zoom:settings.zoom_level});const publicSettings={...settings};delete publicSettings.ai_api_key;browserData.settings={...browserData.settings,...publicSettings,ai_key_configured:clearAiKey?false:(!!key||browserData.settings.ai_key_configured)};applySettings(browserData.settings);$('setting-ai-key').value='';$('setting-ai-clear').checked=false;setStatus('Настройки сохранены.');});
-    $('reset-settings').addEventListener('click',()=>{$('setting-theme').value='midnight';$('setting-accent').value='#a78bfa';$('setting-search').value='yandex';$('setting-zoom').value='1';$('setting-compact').checked=false;$('setting-pins').checked=true;$('setting-companion').checked=true;$('setting-newtab').value='home';$('setting-home-background').value='aurora';$('setting-home-background-file').value='';$('home-background-status').textContent='Пользовательский фон не выбран.';$('setting-ai-endpoint').value='http://localhost:11434/v1';$('setting-ai-model').value='qwen3:8b';$('setting-ai-name').value='Мира';$('setting-ai-personality').value='friendly';$('setting-ai-custom-instructions').value='';$('setting-ai-page-context').checked=false;$('setting-ai-key').value='';$('setting-ai-clear').checked=false;setStatus('Настройки сброшены в форме. Нажми «Сохранить».');});
+    $('ai-port-1235').addEventListener('click',()=>{$('setting-ai-endpoint').value='http://localhost:1235/v1';$('ai-connection-status').textContent='Выбран порт 1235. Нажми «Проверить API».';});
+    $('ai-port-13372').addEventListener('click',()=>{$('setting-ai-endpoint').value='http://localhost:13372/v1';$('ai-connection-status').textContent='Выбран порт 13372. Нажми «Проверить API».';});
+    $('test-ai-connection').addEventListener('click',()=>{const endpoint=$('setting-ai-endpoint').value.trim();const key=$('setting-ai-key').value.trim();$('ai-connection-status').textContent='Проверяю API и запрашиваю список моделей…';if(!post({type:'test_ai_connection',endpoint,api_key:key}))$('ai-connection-status').textContent='Не удалось связаться с Rust-частью браузера.';});
+
+    $('reset-settings').addEventListener('click',()=>{$('setting-theme').value='midnight';$('setting-accent').value='#a78bfa';$('setting-search').value='yandex';$('setting-zoom').value='1';$('setting-compact').checked=false;$('setting-pins').checked=true;$('setting-companion').checked=true;$('setting-newtab').value='home';$('setting-home-background').value='aurora';$('setting-home-background-file').value='';$('home-background-status').textContent='Пользовательский фон не выбран.';$('setting-ai-endpoint').value='http://localhost:13372/v1';$('setting-ai-model').value='qwen3:8b';$('setting-ai-name').value='Мира';$('setting-ai-personality').value='friendly';$('setting-ai-custom-instructions').value='';$('setting-ai-page-context').checked=false;$('setting-ai-key').value='';$('setting-ai-clear').checked=false;setStatus('Настройки сброшены в форме. Нажми «Сохранить».');});
     $('import-edge-bookmarks').addEventListener('click',()=>{if(confirm('Импортировать избранное и закладки из Microsoft Edge? Существующие закреплённые страницы останутся.')){ $('edge-import-status').textContent='Ищу профили Edge…';post({type:'import_edge_bookmarks'});}});
     $('default-browser').addEventListener('click',()=>{setStatus('Открываю системные настройки Windows…');post({type:'set_default_browser'});});$('clear-data').addEventListener('click',()=>{if(confirm('Удалить cookies и кэш сайтов?')){setStatus('Очищаю данные сайтов…');post({type:'clear_browsing_data'});}});
     $('setting-home-background-file').addEventListener('change',()=>{const file=$('setting-home-background-file').files&&$('setting-home-background-file').files[0];if(!file)return;if(!['image/png','image/jpeg'].includes(file.type)){setStatus('Выбери PNG или JPG.');return;}if(file.size>6*1024*1024){setStatus('Файл больше 6 МБ. Выбери изображение поменьше.');return;}const reader=new FileReader();reader.onload=()=>{if(typeof reader.result==='string'){post({type:'save_home_background_image',data_url:reader.result});$('home-background-status').textContent='Сохраняю изображение…';}};reader.onerror=()=>setStatus('Не удалось прочитать изображение.');reader.readAsDataURL(file);});$('clear-home-background-image').addEventListener('click',()=>{post({type:'clear_home_background_image'});});$('open-folder-settings').addEventListener('click',()=>post({type:'open_downloads_folder'}));$('show-downloads-settings').addEventListener('click',showDownloads);
@@ -441,7 +448,7 @@ struct BrowserSettings {
     ai_page_context: bool,
 }
 impl Default for BrowserSettings {
-    fn default() -> Self { Self { theme:"midnight".into(), accent_color:"#a78bfa".into(), search_engine:"yandex".into(), zoom_level:1.0, compact_tabs:false, show_pinned_bar:true, show_companion:true, new_tab:"home".into(), home_background:"aurora".into(), home_background_image:String::new(), ai_endpoint:"http://localhost:11434/v1".into(), ai_model:"qwen3:8b".into(), ai_api_key:String::new(), ai_assistant_name:"Мира".into(), ai_personality:"friendly".into(), ai_custom_instructions:String::new(), ai_page_context:false } }
+    fn default() -> Self { Self { theme:"midnight".into(), accent_color:"#a78bfa".into(), search_engine:"yandex".into(), zoom_level:1.0, compact_tabs:false, show_pinned_bar:true, show_companion:true, new_tab:"home".into(), home_background:"aurora".into(), home_background_image:String::new(), ai_endpoint:"http://localhost:13372/v1".into(), ai_model:"qwen3:8b".into(), ai_api_key:String::new(), ai_assistant_name:"Мира".into(), ai_personality:"friendly".into(), ai_custom_instructions:String::new(), ai_page_context:false } }
 }
 impl BrowserSettings {
     fn sanitized(mut self) -> Self {
@@ -450,7 +457,8 @@ impl BrowserSettings {
         if !["home","yandex"].contains(&self.new_tab.as_str()) { self.new_tab="home".into(); }
         if !["aurora","graphite","forest","ocean","sunset"].contains(&self.home_background.as_str()) { self.home_background="aurora".into(); }
         if self.home_background_image.len()>2048 || (!self.home_background_image.is_empty() && !self.home_background_image.starts_with("https://") && !["local:png","local:jpg"].contains(&self.home_background_image.as_str())) { self.home_background_image.clear(); }
-        if self.ai_endpoint.len()>2048 || !(self.ai_endpoint.starts_with("http://") || self.ai_endpoint.starts_with("https://")) { self.ai_endpoint="http://localhost:11434/v1".into(); }
+        if self.ai_endpoint.trim() == "http://localhost:11434/v1" { self.ai_endpoint="http://localhost:13372/v1".into(); }
+        if self.ai_endpoint.len()>2048 || !(self.ai_endpoint.starts_with("http://") || self.ai_endpoint.starts_with("https://")) { self.ai_endpoint="http://localhost:13372/v1".into(); }
         if self.ai_model.trim().is_empty() || self.ai_model.len()>120 { self.ai_model="qwen3:8b".into(); }
         if self.ai_api_key.len()>4096 { self.ai_api_key.clear(); }
         self.ai_assistant_name = self.ai_assistant_name.trim().chars().take(32).collect::<String>();
@@ -483,6 +491,7 @@ enum IpcMessage {
     ImportVpnConfig { config_json: String },
     ToggleVpn,
     AiChat { messages: Vec<AiChatMessage>, #[serde(default)] page_context: String },
+    TestAiConnection { endpoint: String, #[serde(default)] api_key: String },
     LoadAiHistory,
     ClearAiHistory,
     ImportEdgeBookmarks,
@@ -538,6 +547,7 @@ enum UserEvent {
     Print(u64),
     SetZoom(f64),
     AiResponse { id: u64, reply: String },
+    AiConnectionTested { id: u64, message: String, models: Vec<String> },
     AiHistoryLoaded { id: u64, messages: Vec<AiChatMessage> },
     AiHistoryCleared { id: u64 },
     AgentToolRequest { tab_id: u64, name: String, arguments: serde_json::Value, reply: std::sync::mpsc::Sender<Result<serde_json::Value, String>> },
@@ -929,6 +939,78 @@ fn ai_tool_definitions() -> Vec<serde_json::Value> {
     ]
 }
 
+fn ai_models_url(endpoint: &str) -> Result<String, String> {
+    let raw = endpoint.trim().trim_end_matches('/');
+    if raw.is_empty() {
+        return Err("Укажи локальный API endpoint.".into());
+    }
+    let mut parsed = Url::parse(raw).map_err(|_| "Некорректный адрес API. Пример: http://localhost:13372/v1".to_string())?;
+    if !matches!(parsed.scheme(), "http" | "https") {
+        return Err("API endpoint должен начинаться с http:// или https://".into());
+    }
+    if !parsed.username().is_empty() || parsed.password().is_some() {
+        return Err("Не указывай логин и пароль внутри URL API. Для авторизации используй поле API key.".into());
+    }
+    let mut path = parsed.path().trim_end_matches('/').to_string();
+    if let Some(stripped) = path.strip_suffix("/chat/completions") {
+        path = stripped.to_string();
+    }
+    if let Some(stripped) = path.strip_suffix("/models") {
+        path = stripped.to_string();
+    }
+    let models_path = format!("{}/models", path.trim_end_matches('/'));
+    parsed.set_path(&models_path);
+    parsed.set_query(None);
+    parsed.set_fragment(None);
+    Ok(parsed.to_string())
+}
+
+fn test_ai_connection(endpoint: &str, api_key: &str) -> (String, Vec<String>) {
+    let models_url = match ai_models_url(endpoint) {
+        Ok(url) => url,
+        Err(error) => return (error, Vec::new()),
+    };
+    let client = match reqwest::blocking::Client::builder()
+        .connect_timeout(Duration::from_secs(4))
+        .timeout(Duration::from_secs(10))
+        .build()
+    {
+        Ok(client) => client,
+        Err(error) => return (format!("Не удалось создать HTTP-клиент: {error}"), Vec::new()),
+    };
+    let mut request = client.get(&models_url);
+    if !api_key.trim().is_empty() {
+        request = request.bearer_auth(api_key.trim());
+    }
+    match request.send() {
+        Ok(response) => {
+            let status = response.status();
+            let body = response.text().unwrap_or_default();
+            if !status.is_success() {
+                if status.as_u16() == 404 || status.as_u16() == 405 {
+                    return (format!("Сервер отвечает ({status}), но GET /models не поддерживается. Endpoint доступен; укажи ID модели вручную и попробуй отправить тестовое сообщение Мире."), Vec::new());
+                }
+                let short = body.chars().take(500).collect::<String>();
+                return (format!("Сервер ответил HTTP {status}: {short}"), Vec::new());
+            }
+            match serde_json::from_str::<serde_json::Value>(&body) {
+                Ok(value) => {
+                    let models = value.get("data").and_then(serde_json::Value::as_array).map(|items| {
+                        items.iter().filter_map(|item| item.get("id").and_then(serde_json::Value::as_str).map(str::to_string)).take(50).collect::<Vec<_>>()
+                    }).unwrap_or_default();
+                    if models.is_empty() {
+                        ("API доступен: /models вернул успешный ответ, но список моделей пуст. Введи model ID вручную.".into(), models)
+                    } else {
+                        (format!("Подключение успешно. Найдено моделей: {}. Выбери модель в поле выше и нажми «Сохранить».", models.len()), models)
+                    }
+                }
+                Err(_) => ("Сервер доступен, но /models вернул не OpenAI-compatible JSON. Проверь документацию локального API.".into(), Vec::new()),
+            }
+        }
+        Err(error) => (format!("Не удалось подключиться к {models_url}: {error}. Проверь, что локальный API запущен и порт указан верно."), Vec::new()),
+    }
+}
+
 fn call_ai_api(
     settings: &BrowserSettings,
     messages: Vec<AiChatMessage>,
@@ -991,17 +1073,17 @@ fn call_ai_api(
         let status = response.status();
         let value: Value = response.json().map_err(|e| format!("AI API вернул некорректный JSON: {e}"))?;
         if !status.is_success() {
-            let reason = value.pointer("/error/message").and_then(Value::as_str).unwrap_or("проверь модель, endpoint, API key и поддержку вызова инструментов");
+            let reason = value.pointer("/error/message").and_then(serde_json::Value::as_str).unwrap_or("проверь модель, endpoint, API key и поддержку вызова инструментов");
             return Err(format!("AI API: HTTP {status} — {reason}"));
         }
         let message = value.pointer("/choices/0/message").cloned().ok_or_else(|| "AI API не вернул сообщение.".to_string())?;
-        let calls = message.get("tool_calls").and_then(Value::as_array).cloned().unwrap_or_default();
+        let calls = message.get("tool_calls").and_then(serde_json::Value::as_array).cloned().unwrap_or_default();
         if !calls.is_empty() {
             api_messages.push(message.clone());
             for call in calls {
-                let call_id = call.get("id").and_then(Value::as_str).unwrap_or("unknown_call").to_string();
+                let call_id = call.get("id").and_then(serde_json::Value::as_str).unwrap_or("unknown_call").to_string();
                 let function = call.get("function").ok_or_else(|| "AI вернул некорректный вызов инструмента.".to_string())?;
-                let name = function.get("name").and_then(Value::as_str).unwrap_or_default().to_string();
+                let name = function.get("name").and_then(serde_json::Value::as_str).unwrap_or_default().to_string();
                 let arguments: Value = match function.get("arguments") {
                     Some(Value::String(raw_args)) => serde_json::from_str(raw_args).map_err(|e| format!("AI вернул некорректные аргументы для {name}: {e}"))?,
                     Some(value) => value.clone(),
@@ -1022,7 +1104,7 @@ fn call_ai_api(
             if round == 4 { return Err("Мира использовала слишком много действий за один запрос. Разбей задачу на несколько шагов.".into()); }
             continue;
         }
-        if let Some(text) = message.get("content").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()) {
+        if let Some(text) = message.get("content").and_then(serde_json::Value::as_str).map(str::trim).filter(|s| !s.is_empty()) {
             return Ok(text.to_string());
         }
         return Err("AI API не вернул текст ответа. Убедись, что выбранная модель поддерживает chat completions и tools.".into());
@@ -1124,6 +1206,16 @@ fn create_webview(
                     if let Ok(mut stored)=history_store.lock(){*stored=updated.clone();}
                     save_json("assistant_history.json",&updated);
                     let _=ai_proxy.send_event(UserEvent::AiResponse{id:tab_id,reply});
+                });
+            }
+            IpcMessage::TestAiConnection{endpoint,api_key} => {
+                let settings=shared_for_ipc.settings.lock().map(|s|s.clone()).unwrap_or_default();
+                let endpoint=endpoint.trim().to_string();
+                let api_key=if api_key.trim().is_empty(){settings.ai_api_key.clone()}else{api_key};
+                let test_proxy=proxy_for_ipc.clone();
+                thread::spawn(move || {
+                    let (message,models)=test_ai_connection(&endpoint,&api_key);
+                    let _=test_proxy.send_event(UserEvent::AiConnectionTested{id:tab_id,message,models});
                 });
             }
             IpcMessage::LoadAiHistory => {
@@ -1712,6 +1804,7 @@ impl ApplicationHandler<UserEvent> for BrowserApp {
                 let js=format!("if(window.__eblanSetAiHistory)window.__eblanSetAiHistory({});",safe_json(&messages));
                 for tab in &self.tabs{let _=tab.webview.evaluate_script(&js);}
             },
+            UserEvent::AiConnectionTested{id,message,models}=>{if let Some(tab)=self.tabs.iter().find(|t|t.id==id){let js=format!("if(window.__eblanAiConnectionResult)window.__eblanAiConnectionResult({},{});",safe_json(&message),safe_json(&models));let _=tab.webview.evaluate_script(&js);}},
             UserEvent::AiHistoryLoaded{id,messages}=>{if let Some(tab)=self.tabs.iter().find(|t|t.id==id){let js=format!("if(window.__eblanSetAiHistory)window.__eblanSetAiHistory({});",safe_json(&messages));let _=tab.webview.evaluate_script(&js);}},
             UserEvent::AiHistoryCleared{id:_}=>{for tab in &self.tabs{let _=tab.webview.evaluate_script("if(window.__eblanAiHistoryCleared)window.__eblanAiHistoryCleared();");}},
             UserEvent::ImportEdgeBookmarks=>self.import_edge_bookmarks(),
@@ -1804,7 +1897,19 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{clean_download_name, happ_import_url, is_external_app_url, is_web_url, BrowserSettings};
+    use super::{ai_models_url, clean_download_name, happ_import_url, is_external_app_url, is_web_url, BrowserSettings};
+
+    #[test]
+    fn builds_models_endpoint_for_both_local_api_ports() {
+        assert_eq!(ai_models_url("http://localhost:13372/v1").unwrap(), "http://localhost:13372/v1/models");
+        assert_eq!(ai_models_url("http://localhost:1235/v1").unwrap(), "http://localhost:1235/v1/models");
+        assert_eq!(ai_models_url("http://localhost:13372/v1/chat/completions").unwrap(), "http://localhost:13372/v1/models");
+    }
+
+    #[test]
+    fn rejects_credentials_in_local_api_url() {
+        assert!(ai_models_url("http://user:password@localhost:13372/v1").is_err());
+    }
 
     #[test]
     fn edge_bookmark_import_collects_only_http_urls_and_deduplicates() {

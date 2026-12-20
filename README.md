@@ -1,4 +1,4 @@
-# EblanBrowser 0.8.0
+# EblanBrowser 0.8.1
 
 Настольный браузер на Rust + Wry + WebView2 для Windows.
 
@@ -17,7 +17,7 @@
 1. Установи Rust через https://rustup.rs/ и Microsoft Edge WebView2 Runtime.
 2. В корне проекта выполни `cargo check --release`, `cargo test --release`, затем `cargo build --release`.
 3. Или запусти `build_windows.bat`.
-4. Для полной поставки VPN используй GitHub Actions artifact `EblanBrowser-windows-x64-with-VPN`: рядом с `EblanBrowser.exe` должен лежать `sing-box.exe`.
+4. Для полной поставки VPN используй GitHub Actions artifact `EblanBrowser-0.8.1-windows-x64-with-VPN`: рядом с `EblanBrowser.exe` должен лежать `sing-box.exe`.
 
 GitHub Actions из `.github/workflows/build.yml` выполняет `cargo check`, тесты, сборку EXE и проверенную упаковку sing-box.
 
@@ -29,7 +29,7 @@ GitHub Actions из `.github/workflows/build.yml` выполняет `cargo chec
 
 ## Мира — AI-агент
 
-В `Настройки → Нейросеть` укажи OpenAI-compatible endpoint, модель и при необходимости API key. Для локальной Ollama обычно используется `http://localhost:11434/v1`; для OpenRouter — `https://openrouter.ai/api/v1`. Модель должна поддерживать инструменты (function calling).
+В `Настройки → Нейросеть` укажи OpenAI-compatible endpoint, модель и при необходимости API key. Кнопка `Проверить API` проверяет `GET /models` и предлагает найденные модели. Для локального API по умолчанию используется `http://localhost:13372/v1` (в настройках также есть быстрый выбор `http://localhost:1235/v1`); для Ollama обычно используется `http://localhost:11434/v1`; для OpenRouter — `https://openrouter.ai/api/v1`. Модель должна поддерживать инструменты (function calling).
 
 Мира может:
 
@@ -52,3 +52,10 @@ GitHub Actions из `.github/workflows/build.yml` выполняет `cargo chec
 - На Windows отображение сайтов выполняется системным WebView2 Runtime. Совместимость с DRM, расширениями Chrome и некоторыми сервисами, блокирующими WebView, не гарантируется.
 - VPN использует sing-box и конфигурацию/сервер, предоставленные пользователем; EblanBrowser не продаёт VPN-доступ.
 - Импорт Edge переносит закладки/избранное, но не пароли и cookies.
+
+
+## Локальный API и проверка подключения
+
+Открой `Настройки → Нейросеть`. Endpoint по умолчанию: `http://localhost:13372/v1`, потому что в сообщении пользователя URL-ссылка указывала именно на порт 13372. Если твой сервер слушает видимый в тексте ссылки порт 1235, нажми `Порт 1235`. Кнопка `Проверить API` выполняет GET-запрос к `/models`, показывает доступность сервера и добавляет обнаруженные model ID в список выбора. Выбери модель, сохрани настройки и напиши Мире тестовое сообщение.
+
+Локальный endpoint должен реализовывать OpenAI-compatible API: `GET /v1/models` и `POST /v1/chat/completions`. Для агентских инструментов сервер и сама модель должны поддерживать `tools` / `tool_calls`. Если `/models` не поддерживается, браузер сообщает об этом; ID модели можно ввести вручную. API key для локального сервера обычно можно оставить пустым. Запросы отправляются Rust-бэкендом EblanBrowser, не JavaScript-кодом сайта.
