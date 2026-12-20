@@ -1,3 +1,14 @@
+# Changelog
+
+## 0.8.3 — browser chrome, session and navigation fixes
+
+- Moved the injected browser toolbar to a fixed top overlay so host-page flex/grid/sticky styles (notably YouTube) no longer control its position.
+- Added a dedicated layout spacer so page content starts below the toolbar instead of being covered.
+- Added restore-on-startup for the last open tabs and the previously active tab.
+- Added automatic persistence when ordinary settings controls change; API keys still require an explicit save.
+- Wired mouse Back/Forward buttons to WebView navigation.
+- Note: the Windows page engine remains WebView2; this is not a standalone Chromium fork and still requires Microsoft Edge WebView2 Runtime.
+
 # EblanBrowser — история изменений
 
 ## 0.8.2 — исправление проверки AI API и окно нейросети

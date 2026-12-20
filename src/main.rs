@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 use winit::{
     application::ApplicationHandler,
     dpi::LogicalSize as WindowLogicalSize,
-    event::WindowEvent,
+    event::{ElementState, MouseButton, WindowEvent},
     event_loop::{ActiveEventLoop, EventLoop, EventLoopProxy},
     window::{Window, WindowId},
 };
@@ -231,42 +231,40 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
       placingChrome = true;
       try {
         const px = Math.max(70, Math.min(150, Number(height) || 96));
-        const style = getComputedStyle(body);
-        const isFlex = style.display === 'flex' || style.display === 'inline-flex';
-        const isFlexRow = isFlex && style.flexDirection.startsWith('row');
-        const isGrid = style.display === 'grid' || style.display === 'inline-grid';
-        host.style.setProperty('position', 'sticky', 'important');
+        // Browser chrome must not participate in the site's flex/grid/sticky layout.
+        // A fixed overlay plus a dedicated spacer keeps it visible on YouTube and SPAs.
+        host.style.setProperty('position', 'fixed', 'important');
         host.style.setProperty('top', '0', 'important');
-        host.style.setProperty('width', '100%', 'important');
+        host.style.setProperty('left', '0', 'important');
+        host.style.setProperty('right', '0', 'important');
+        host.style.setProperty('width', '100vw', 'important');
         host.style.setProperty('height', 'auto', 'important');
         host.style.setProperty('display', 'block', 'important');
         host.style.setProperty('z-index', '2147483647', 'important');
         host.style.setProperty('pointer-events', 'none', 'important');
-        if (isFlexRow) {
-          // Make the chrome its own full-width flex row instead of letting it sit beside the app.
-          host.style.setProperty('flex', '0 0 100%', 'important');
-          if (style.flexWrap === 'nowrap') body.style.setProperty('flex-wrap', 'wrap', 'important');
-        } else {
-          host.style.setProperty('flex', '0 0 auto', 'important');
-          if (isGrid) {
-            host.style.setProperty('grid-column', '1 / -1', 'important');
-            host.style.setProperty('grid-row', '1', 'important');
-          } else {
-            host.style.removeProperty('grid-column');
-            host.style.removeProperty('grid-row');
-          }
-        }
         document.documentElement.style.setProperty('--eblan-toolbar-height', px + 'px');
         document.documentElement.style.setProperty('scroll-padding-top', px + 'px', 'important');
+        let spacer = body.querySelector('#__eblan_browser_chrome_spacer');
+        if (!spacer) {
+          spacer = document.createElement('div');
+          spacer.id = '__eblan_browser_chrome_spacer';
+          spacer.setAttribute('aria-hidden', 'true');
+          spacer.style.cssText = 'display:block!important;width:100%!important;height:' + px + 'px!important;min-height:' + px + 'px!important;max-height:' + px + 'px!important;flex:0 0 100%!important;grid-column:1/-1!important;pointer-events:none!important;';
+        } else {
+          spacer.style.setProperty('height', px + 'px', 'important');
+          spacer.style.setProperty('min-height', px + 'px', 'important');
+          spacer.style.setProperty('max-height', px + 'px', 'important');
+        }
         if (body.firstChild !== host) body.insertBefore(host, body.firstChild);
+        if (host.nextSibling !== spacer) body.insertBefore(spacer, host.nextSibling);
         if (observedChromeBody !== body) {
           observedChromeBody = body;
           if (chromeObserver) chromeObserver.disconnect();
-          chromeObserver = new MutationObserver(mutations => {
+          chromeObserver = new MutationObserver(() => {
             if (document.body !== observedChromeBody || placingChrome) return;
-            if (observedChromeBody.firstChild !== host || mutations.some(m => m.type === 'attributes')) ensureChromePlacement(px);
+            if (!host.isConnected || !spacer.isConnected) ensureChromePlacement(px);
           });
-          chromeObserver.observe(body, { childList: true, attributes: true, attributeFilter: ['class', 'style'] });
+          chromeObserver.observe(body, { childList: true });
         }
         if (!rootObserver && document.documentElement) {
           rootObserver = new MutationObserver(() => {
@@ -412,6 +410,8 @@ const BROWSER_TOOLBAR_TEMPLATE: &str = r###"
     $('close-settings').addEventListener('click',closeSettings);$('cancel-settings').addEventListener('click',closeSettings);$('find-close').addEventListener('click',()=>{$('find-panel').classList.remove('open');});$('find-next').addEventListener('click',()=>findInPage(false));$('find-prev').addEventListener('click',()=>findInPage(true));$('find-query').addEventListener('input',()=>findInPage(false));$('find-query').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findInPage(e.shiftKey);}else if(e.key==='Escape')$('find-panel').classList.remove('open');});$('settings-overlay').addEventListener('click',e=>{if(e.target===$('settings-overlay'))closeSettings();});
     shadow.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>setSettingsPage(button.dataset.page)));
     $('save-settings').addEventListener('click',()=>{const settings={theme:$('setting-theme').value,accent_color:$('setting-accent').value,search_engine:$('setting-search').value,zoom_level:parseFloat($('setting-zoom').value)||1,compact_tabs:$('setting-compact').checked,show_pinned_bar:$('setting-pins').checked,show_companion:$('setting-companion').checked,new_tab:$('setting-newtab').value,home_background:$('setting-home-background').value,home_background_image:browserData.settings.home_background_image||'',ai_endpoint:$('setting-ai-endpoint').value.trim(),ai_model:$('setting-ai-model').value.trim(),ai_assistant_name:$('setting-ai-name').value.trim(),ai_personality:$('setting-ai-personality').value,ai_custom_instructions:$('setting-ai-custom-instructions').value,ai_page_context:$('setting-ai-page-context').checked};const key=$('setting-ai-key').value.trim();if(key)settings.ai_api_key=key;const clearAiKey=$('setting-ai-clear').checked;post({type:'save_settings',settings,clear_ai_key:clearAiKey});post({type:'set_zoom',zoom:settings.zoom_level});const publicSettings={...settings};delete publicSettings.ai_api_key;browserData.settings={...browserData.settings,...publicSettings,ai_key_configured:clearAiKey?false:(!!key||browserData.settings.ai_key_configured)};applySettings(browserData.settings);$('setting-ai-key').value='';$('setting-ai-clear').checked=false;setStatus('Настройки сохранены.');});
+    // Persist settings automatically as soon as a setting is changed. The API key remains explicit-save only.
+    ['setting-theme','setting-accent','setting-search','setting-zoom','setting-compact','setting-pins','setting-companion','setting-newtab','setting-home-background','setting-ai-endpoint','setting-ai-model','setting-ai-name','setting-ai-personality','setting-ai-custom-instructions','setting-ai-page-context'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',()=>$('save-settings').click());});
     $('test-ai-connection').addEventListener('click',()=>{const button=$('test-ai-connection');if(button.disabled)return;const requestId=Date.now()*1000+TAB_ID;activeAiCheckId=requestId;if(aiCheckTimer)clearTimeout(aiCheckTimer);const endpoint=$('setting-ai-endpoint').value.trim();const key=$('setting-ai-key').value.trim();const model=$('setting-ai-model').value.trim();button.disabled=true;button.textContent='Проверяю…';const status=$('ai-connection-status');status.dataset.state='checking';status.innerHTML='<span class=\"ai-state-dot\"></span><span>Проверяю адрес и доступность модели…</span>';aiCheckTimer=setTimeout(()=>{if(activeAiCheckId===requestId){finishAiConnectionCheck(requestId,'Ответ от API не получен за 8 секунд. Проверь, что сервер запущен, endpoint и порт указаны верно. Кнопка снова доступна.');activeAiCheckId=++aiCheckSequence;}},8000);if(!post({type:'test_ai_connection',endpoint,api_key:key,model,request_id:requestId}))finishAiConnectionCheck(requestId,'Не удалось передать запрос Rust-бэкенду. Перезапусти браузер.');});
 
     $('reset-settings').addEventListener('click',()=>{if(aiCheckTimer){clearTimeout(aiCheckTimer);aiCheckTimer=null;}activeAiCheckId=++aiCheckSequence;$('setting-theme').value='midnight';$('setting-accent').value='#a78bfa';$('setting-search').value='yandex';$('setting-zoom').value='1';$('setting-compact').checked=false;$('setting-pins').checked=true;$('setting-companion').checked=true;$('setting-newtab').value='home';$('setting-home-background').value='aurora';$('setting-home-background-file').value='';$('home-background-status').textContent='Пользовательский фон не выбран.';$('setting-ai-endpoint').value='http://localhost:13372/v1';$('setting-ai-model').value='qwen3:8b';$('ai-connection-status').dataset.state='idle';$('ai-connection-status').innerHTML='<span class=\"ai-state-dot\"></span><span>Проверка ещё не запускалась.</span>';$('test-ai-connection').disabled=false;$('test-ai-connection').textContent='Проверить подключение';$('setting-ai-name').value='Мира';$('setting-ai-personality').value='friendly';$('setting-ai-custom-instructions').value='';$('setting-ai-page-context').checked=false;$('setting-ai-key').value='';$('setting-ai-clear').checked=false;setStatus('Настройки сброшены в форме. Нажми «Сохранить».');});
@@ -587,6 +587,9 @@ struct SharedData {
 }
 
 struct BrowserTab { id: u64, webview: wry::WebView, title: String, url: String, favicon: Option<String>, is_loading: bool, ipc_token: String }
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+struct BrowserSession { tabs: Vec<String>, active_index: usize }
 
 fn app_data_dir() -> Option<PathBuf> {
     let base = if cfg!(target_os="windows") {
@@ -1462,6 +1465,11 @@ struct BrowserApp {
 }
 impl BrowserApp {
     fn broadcast_browser_data(&self) {
+        if !self.tabs.is_empty() {
+            let active_index = self.tabs.iter().position(|tab| tab.id == self.active_tab_id).unwrap_or(0);
+            let session = BrowserSession { tabs: self.tabs.iter().map(|tab| if is_web_url(&tab.url) { tab.url.clone() } else { "eblanbrowser://home".to_string() }).collect(), active_index };
+            save_json("session.json", &session);
+        }
         if let (Some(window),Some(active))=(self.window.as_ref(),self.tabs.iter().find(|t|t.id==self.active_tab_id)) {
             window.set_title(&active.title.chars().take(96).collect::<String>());
         }
@@ -1857,7 +1865,27 @@ impl ApplicationHandler<UserEvent> for BrowserApp {
         }
         self.web_context = Some(wry::WebContext::new(context_path));
         let first_arg=env::args().nth(1).filter(|s|is_web_url(s));
-        self.add_tab(first_arg);
+        if let Some(url) = first_arg {
+            self.add_tab(Some(url));
+        } else {
+            let session = load_json::<BrowserSession>("session.json");
+            let saved_tabs: Vec<String> = session.tabs.into_iter().take(30).collect();
+            if saved_tabs.is_empty() {
+                self.add_tab(None);
+            } else {
+                let home_url = home_page_url().ok();
+                for saved in saved_tabs {
+                    if saved == "eblanbrowser://home" { self.add_tab(home_url.clone()); }
+                    else if is_web_url(&saved) { self.add_tab(Some(saved)); }
+                }
+                if self.tabs.is_empty() { self.add_tab(None); }
+                if !self.tabs.is_empty() {
+                    let index = session.active_index.min(self.tabs.len() - 1);
+                    let active = self.tabs[index].id;
+                    self.show_tab(active);
+                }
+            }
+        }
         if self.tabs.is_empty(){event_loop.exit();return;}
         self.broadcast_browser_data();
     }
@@ -1930,6 +1958,12 @@ impl ApplicationHandler<UserEvent> for BrowserApp {
     fn window_event(&mut self,event_loop:&ActiveEventLoop,_window_id:WindowId,event:WindowEvent) {
         match event {
             WindowEvent::CloseRequested=>event_loop.exit(),
+            WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Back, .. } => {
+                if let Some(tab) = self.tabs.iter().find(|tab| tab.id == self.active_tab_id) { let _ = tab.webview.go_back(); }
+            }
+            WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Forward, .. } => {
+                if let Some(tab) = self.tabs.iter().find(|tab| tab.id == self.active_tab_id) { let _ = tab.webview.go_forward(); }
+            }
             WindowEvent::Resized(size)=>{if let Some(window)=self.window.as_ref(){let logical=size.to_logical::<u32>(window.scale_factor());let bounds=Rect{position:LogicalPosition::new(0.0,0.0).into(),size:WryLogicalSize::new(logical.width,logical.height).into()};for tab in &self.tabs{let _=tab.webview.set_bounds(bounds);}}}
             _=>{}
         }
